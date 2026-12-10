@@ -1,0 +1,8 @@
+{
+  "name": "homeroom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Homeroom student dashboard with live ManageBac deadlines (Vercel).",
+  "engines": { "node": ">=18" },
+  "dependencies": { "node-ical": "^0.18.0" }
+}

@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Homeroom</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Palette: chic navy ground, cream and beige surfaces, butter yellow used sparingly */
+:root{
+  --bg:#F3EDE0;--surface:#FBF8F1;--surface2:#EAE2D1;--ink:#101B33;--muted:#5C6478;--line:#DCD2BD;
+  --accent:#1A2A4A;--accent-ink:#F6F0E3;--accent-soft:#E6DFCD;
+  --butter:#EFCB68;--butter-soft:#FAEFC6;
+  --good:#2F7D5B;--good-soft:#DCEBDD;--warn:#74560A;--warn-soft:#FAEFC6;--bad:#B4402F;--bad-soft:#F4DAD2;--info-soft:#E1E5EE;
+  --shadow:0 1px 2px rgba(16,27,51,.07),0 10px 28px rgba(16,27,51,.06);
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --f-body:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1325;--surface:#101C34;--surface2:#182744;--ink:#F2EADB;--muted:#A5AEC2;--line:#243455;
+  --accent:#E9DDC3;--accent-ink:#0A1325;--accent-soft:#1D2D4E;
+  --butter:#F2D675;--butter-soft:#3A3114;
+  --good:#6FCF9F;--good-soft:#14342B;--warn:#F2D675;--warn-soft:#3A3114;--bad:#F08A7A;--bad-soft:#40201F;--info-soft:#1D2D4E;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1325;--surface:#101C34;--surface2:#182744;--ink:#F2EADB;--muted:#A5AEC2;--line:#243455;
+  --accent:#E9DDC3;--accent-ink:#0A1325;--accent-soft:#1D2D4E;
+  --butter:#F2D675;--butter-soft:#3A3114;
+  --good:#6FCF9F;--good-soft:#14342B;--warn:#F2D675;--warn-soft:#3A3114;--bad:#F08A7A;--bad-soft:#40201F;--info-soft:#1D2D4E;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.3);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+svg{display:block}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:calc(100vh - env(safe-area-inset-top,0px));padding:20px 14px 16px;padding-left:max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px;border-right:1px solid var(--line);background:var(--surface);overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font:700 20px/1 var(--f-display)}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-style:normal;font-size:15px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:500;position:relative;transition:background .15s,color .15s}
+.nav a:hover{background:var(--surface2);color:var(--ink)}
+.nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav .badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px;min-width:20px;text-align:center}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted);padding:0 8px}
+.main{padding-block:22px 48px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));min-width:0;max-width:1240px;width:100%}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:28px;flex:1 1 auto;min-width:0}
+.top .sub{color:var(--muted);font-size:13px;margin-top:2px;font-family:var(--f-body);font-weight:400}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none;display:inline-block}
+.dot.good{background:var(--good)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:13px;transition:transform .1s,background .15s,border-color .15s;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--surface2)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.06);background:var(--accent)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.danger{color:var(--bad);border-color:var(--bad-soft)}
+.btn[disabled]{opacity:.55;cursor:default}
+.iconbtn{width:30px;height:30px;padding:0;border-radius:8px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:16px}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.lbl{font:500 11px/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1100px){.c4,.c5,.c7,.c8{grid-column:span 6}.c6{grid-column:span 12}}
+@media(max-width:760px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.muted{color:var(--muted)}.small{font-size:12px}
+.empty{padding:18px 8px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:10px}
+.empty b{display:block;color:var(--ink);margin-bottom:2px}
+
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 14px;border-radius:12px;margin-bottom:16px;font-size:13px}
+.banner.smp{background:var(--warn-soft);color:var(--warn)}
+.banner.ok{background:var(--good-soft);color:var(--good)}
+.banner .grow{flex:1 1 220px}
+.tag{display:inline-block;font:600 10.5px/1 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;padding:3px 6px;border-radius:5px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.tag.smp{background:var(--warn-soft);color:var(--warn)}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.good{background:var(--good-soft);color:var(--good)}.tag.acc{background:var(--accent-soft);color:var(--accent)}.tag.mb{background:var(--info-soft);color:var(--ink)}
+
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-width:0}
+.li:first-child{border-top:0;padding-top:0}
+.li .grow{flex:1 1 auto;min-width:0}
+.li .t{font-weight:600;overflow-wrap:anywhere}
+.li .m{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bar{width:4px;align-self:stretch;border-radius:3px;flex:none}
+.sdot{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.time{font:500 12px/1.3 var(--f-mono);color:var(--muted);width:92px;flex:none;font-variant-numeric:tabular-nums}
+.now{background:var(--accent-soft);border-radius:10px;padding-left:10px!important;padding-right:10px!important}
+.chk{width:22px;height:22px;border-radius:7px;border:1.8px solid var(--muted);background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--accent-ink);flex:none;padding:0}
+.chk .ico{width:14px;height:14px;stroke-width:2.6}
+.chk.on{background:var(--accent);border-color:var(--accent)}
+.done .t{text-decoration:line-through;color:var(--muted)}
+.kind{font:600 11px/1 var(--f-mono);padding:4px 7px;border-radius:6px;background:var(--surface2);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kind.k-exam{background:var(--bad-soft);color:var(--bad)}.kind.k-assessment{background:var(--warn-soft);color:var(--warn)}
+
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab .n{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+form.f .wide{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font:500 11px/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=url],select,textarea{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);min-width:0}
+textarea{resize:vertical;min-height:90px;line-height:1.45}
+input[type=range]{width:100%}
+
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 20px/1.1 var(--f-display)}
+.ring .v small{display:block;font:400 11px var(--f-body);color:var(--muted)}
+.meter{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;position:relative}
+.meter i{display:block;height:100%;border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.meter u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55}
+.lv{font:700 22px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.lv small{font:500 11px var(--f-mono);color:var(--muted);margin-left:2px}
+
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font:500 11px/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+.tbl tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+
+.chart{width:100%;height:auto;max-height:280px}
+.chart text{fill:var(--muted);font:11px var(--f-mono)}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart .axis{stroke:var(--line)}
+
+/* timetable */
+.tt{display:grid;min-width:760px;position:relative}
+.tt .dh{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);font-weight:600;position:sticky;top:0;background:var(--surface);z-index:2}
+.tt .dh small{display:block;font:500 11px var(--f-mono);color:var(--muted)}
+.tt .dh.today{color:var(--accent)}
+.tt .ad{border-bottom:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px;min-height:30px}
+.tt .hrs{position:relative}
+.tt .hrs span{position:absolute;right:6px;font:500 10.5px var(--f-mono);color:var(--muted);transform:translateY(-50%)}
+.tt .col{position:relative;border-left:1px solid var(--line)}
+.tt .col .hl{position:absolute;left:0;right:0;border-top:1px solid var(--line);opacity:.6}
+.tt .col.today{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.blk{position:absolute;border-radius:7px;padding:3px 6px;font-size:11.5px;line-height:1.25;overflow:hidden;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 15%,var(--surface));color:var(--ink)}
+.blk b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk span{color:var(--muted);font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.plan{border-style:dashed;border-left-style:solid;background:transparent;outline:1px dashed var(--c);outline-offset:-1px}
+.blk.cur{box-shadow:0 0 0 2px var(--accent)}
+.blk.task{border-left-color:var(--bad);background:var(--bad-soft)}
+.blk .x{position:absolute;right:2px;top:2px;border:0;background:transparent;cursor:pointer;color:var(--muted);padding:0;line-height:1}
+.nowline{position:absolute;left:0;right:0;border-top:2px solid var(--bad);z-index:1}
+.nowline::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.apill{font-size:11px;padding:2px 6px;border-radius:5px;background:var(--surface2);border-left:3px solid var(--c,var(--muted));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* AI */
+.md{line-height:1.6;overflow-wrap:anywhere}
+.md h2,.md h3,.md h4{margin:18px 0 6px;font-size:17px}
+.md h3{font-size:15px}.md h4{font-size:14px}
+.md p{margin:8px 0}.md ul,.md ol{margin:6px 0;padding-left:22px}.md li{margin:2px 0}
+.md code{font:12.5px var(--f-mono);background:var(--surface2);padding:1px 5px;border-radius:4px}
+.md hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.md details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:14px}
+.md summary{cursor:pointer;font-weight:600}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.tool{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.tool b{font-size:13px}.tool span{font-size:11.5px;color:var(--muted)}
+.tool.on{border-color:var(--accent);background:var(--accent-soft)}
+.fc{perspective:900px;height:220px;cursor:pointer}
+.fc>div{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip>div{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;display:grid;place-items:center;padding:24px;text-align:center;font:600 19px/1.4 var(--f-display);border-radius:14px;border:1px solid var(--line);background:var(--surface2);overflow:auto}
+.fc .back{transform:rotateY(180deg);background:var(--accent-soft)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 12px/24px var(--f-mono);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.page{animation:in .28s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.mbar,.mtop,.sheet{display:none}
+@media(max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .main{padding-bottom:96px;padding-top:14px}
+  .top h1{font-size:23px}
+  .time{width:auto;min-width:0}
+  .li{gap:9px}
+  .mtop{display:flex;align-items:center;gap:10px;padding-block:10px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .mtop .brand{padding:0;font-size:18px}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:20;justify-content:space-around}
+  .mbar a,.mbar button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;color:var(--muted);font:600 10.5px var(--f-body);text-decoration:none;background:transparent;border:0;cursor:pointer;position:relative}
+  .mbar .on{color:var(--accent);background:var(--accent-soft)}
+  .mbar .badge{position:absolute;top:2px;right:18%;background:var(--bad);color:#fff;border-radius:99px;font-size:9.5px;padding:0 5px}
+  .sheet.open{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);z-index:25}
+  .sheet a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:600;background:var(--bg)}
+}
+
+/* butter accents */
+.nav a.on::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--butter)}
+.brand i{background:#1A2A4A;color:#F2D675;box-shadow:0 0 0 1px var(--line)}
+.tag.acc{background:var(--butter-soft);color:var(--warn)}
+.tt .dh.today{box-shadow:inset 0 -3px 0 var(--butter)}
+.mbar .on{box-shadow:inset 0 2px 0 var(--butter)}
+.tab.on{box-shadow:0 2px 0 var(--butter)}
+.card.live{border-color:var(--butter)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+/* ===== CORE LOGIC (no DOM) ===== */
+const pad = n => String(n).padStart(2, '0');
+const dKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dtKey = d => dKey(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+const parseL = s => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s || '');
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+};
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const startOfWeek = d => { const x = sod(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const uid8 = () => Math.random().toString(36).slice(2, 10);
+const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const hasTime = s => /T\d\d:\d\d/.test(s || '');
+const dueDate = t => { const d = parseL(t.due); if (!d) return null; if (!hasTime(t.due)) d.setHours(23, 59, 0, 0); return d; };
+
+/* ---------- ICS parsing ---------- */
+function splitProp(line) {
+  let q = false, idx = -1;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') q = !q; else if (c === ':' && !q) { idx = i; break; }
+  }
+  if (idx < 0) return null;
+  const parts = line.slice(0, idx).split(';');
+  const params = {};
+  for (const p of parts.slice(1)) { const k = p.indexOf('='); if (k > 0) params[p.slice(0, k).toUpperCase()] = p.slice(k + 1).replace(/^"|"$/g, ''); }
+  return { name: parts[0].toUpperCase(), params, val: line.slice(idx + 1) };
+}
+const icsUnescape = s => (s || '').replace(/\\[nN]/g, '\n').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\\\/g, '\\');
+function wallIn(d, tz) {
+  try {
+    const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const p = {}; for (const x of f.formatToParts(d)) p[x.type] = x.value;
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  } catch (e) { return dtKey(d); }
+}
+function icsDate(val, params, tz) {
+  const m = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?$/.exec((val || '').trim());
+  if (!m) return null;
+  if (!m[4] || (params && params.VALUE === 'DATE')) return { str: `${m[1]}-${m[2]}-${m[3]}`, allDay: true };
+  if (m[7]) return { str: wallIn(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))), tz), allDay: false };
+  return { str: `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`, allDay: false };
+}
+function parseICS(text, tz) {
+  if (!/BEGIN:VCALENDAR/i.test(text || '')) throw new Error('This file is not an iCalendar (.ics) file. It should start with BEGIN:VCALENDAR.');
+  const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+  const events = []; let cur = null; let calName = ''; let skipped = 0;
+  for (const line of lines) {
+    if (/^BEGIN:VEVENT/i.test(line)) { cur = { ex: [] }; continue; }
+    if (/^END:VEVENT/i.test(line)) {
+      if (cur && cur.start && cur.summary !== undefined) events.push(cur); else skipped++;
+      cur = null; continue;
+    }
+    const p = splitProp(line); if (!p) continue;
+    if (!cur) { if (p.name === 'X-WR-CALNAME') calName = icsUnescape(p.val); continue; }
+    switch (p.name) {
+      case 'UID': cur.uid = p.val.trim(); break;
+      case 'SUMMARY': cur.summary = icsUnescape(p.val).trim(); break;
+      case 'DESCRIPTION': cur.desc = icsUnescape(p.val); break;
+      case 'LOCATION': cur.loc = icsUnescape(p.val).trim(); break;
+      case 'DTSTART': { const d = icsDate(p.val, p.params, tz); if (d) { cur.start = d.str; cur.allDay = d.allDay; } break; }
+      case 'DTEND': { const d = icsDate(p.val, p.params, tz); if (d) cur.end = d.str; break; }
+      case 'RRULE': cur.rrule = p.val; break;
+      case 'EXDATE': p.val.split(',').forEach(v => { const d = icsDate(v, p.params, tz); if (d) cur.ex.push(d.str.slice(0, 10)); }); break;
+      case 'STATUS': cur.status = p.val.trim().toUpperCase(); break;
+    }
+  }
+  return { events: events.filter(e => e.status !== 'CANCELLED'), calName, skipped };
+}
+const BYDAY = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+function expandEvent(ev, from, to, tz) {
+  if (!ev.rrule) return [ev];
+  const r = {}; ev.rrule.split(';').forEach(p => { const [k, v] = p.split('='); r[k] = v; });
+  if (r.FREQ !== 'DAILY' && r.FREQ !== 'WEEKLY') return [ev];
+  const s = parseL(ev.start); if (!s) return [ev];
+  const e = ev.end ? parseL(ev.end) : null;
+  const dur = e ? e - s : 0;
+  const interval = Math.max(1, +(r.INTERVAL || 1));
+  const count = r.COUNT ? +r.COUNT : Infinity;
+  let until = to;
+  if (r.UNTIL) { const u = icsDate(r.UNTIL, {}, tz); if (u) { const ud = parseL(u.str); if (ud) { ud.setHours(23, 59); if (ud < until) until = ud; } } }
+  const days = r.BYDAY ? r.BYDAY.split(',').map(x => BYDAY[x.slice(-2)]).filter(x => x !== undefined) : [s.getDay()];
+  const ex = new Set(ev.ex || []);
+  const out = []; let n = 0;
+  const wk0 = startOfWeek(s);
+  for (let i = 0; i < 1000; i++) {
+    const day = addDays(sod(s), i);
+    if (day > until) break;
+    let ok;
+    if (r.FREQ === 'DAILY') ok = i % interval === 0;
+    else ok = Math.floor(Math.round((startOfWeek(day) - wk0) / 864e5) / 7) % interval === 0 && days.includes(day.getDay());
+    if (!ok) continue;
+    n++; if (n > count) break;
+    if (ex.has(dKey(day))) continue;
+    if (day < sod(from)) continue;
+    const st = dKey(day) + ev.start.slice(10);
+    let en = ev.end;
+    if (dur && hasTime(ev.start)) { const sd = parseL(st); en = dtKey(new Date(sd.getTime() + dur)); }
+    out.push({ ...ev, rrule: null, start: st, end: en, uid: (ev.uid || hashStr(ev.summary)) + '@' + dKey(day) });
+  }
+  return out;
+}
+
+/* ---------- classification ---------- */
+const RE_ASSESS = /\b(test|exam|examination|quiz|assessment|summative|formative|mock|oral|practical|exhibition|eoy|end of year|mid-?term)\b/i;
+const RE_EXAM = /\b(exam|examination|mock|end of year|eoy|mid-?term|final)\b/i;
+const RE_DEADLINE = /\b(due|deadline|submit|submission|homework|assignment|hw|project|task|essay|report|draft|coursework|reflection|criteria|criterion|portfolio)\b/i;
+const RE_EVENT = /\b(holiday|no school|break|inset|closed|term (starts|ends)|day off|assembly|trip|parents?|conference|sports day|festival|national day|eid|open day|school event)\b/i;
+const RE_TEACHER = /^(mr|mrs|ms|miss|dr|mx|sir|madam)\.?\s+\S+/i;
+function splitSummary(summary) {
+  let s = (summary || '').trim(), teacher = '';
+  const par = /\(([^)]+)\)\s*$/.exec(s);
+  if (par && (RE_TEACHER.test(par[1].trim()) || /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(par[1].trim()))) { teacher = par[1].trim(); s = s.slice(0, par.index).trim(); }
+  const br = /^\[([^\]]+)\]\s*(.*)$/.exec(s);
+  if (br) return { subject: br[1].trim(), title: br[2] || br[1], teacher };
+  const sep = /^(.{2,42}?)\s*(?:[:|]|\s[-–—]\s)\s*(.+)$/.exec(s);
+  if (sep) return { subject: sep[1].trim(), title: sep[2].trim(), teacher };
+  return { subject: '', title: s, teacher };
+}
+function classifyItem(ev, opts) {
+  const text = (ev.summary || '') + ' ' + (ev.desc || '');
+  const sp = splitSummary(ev.summary);
+  let teacher = sp.teacher;
+  const tm = /teacher\s*[:\-]\s*([^\n,;]+)/i.exec(ev.desc || ''); if (tm && !teacher) teacher = tm[1].trim();
+  const base = { uid: ev.uid, title: sp.title || ev.summary || 'Untitled', subjectRaw: sp.subject, teacher, room: ev.loc || '', src: 'managebac' };
+  const startD = parseL(ev.start);
+  const durMin = ev.end && !ev.allDay ? Math.round((parseL(ev.end) - startD) / 60000) : 0;
+  if (RE_ASSESS.test(text)) return { type: 'task', kind: RE_EXAM.test(text) ? 'exam' : 'assessment', ...base, due: ev.start, end: ev.end || '' };
+  if (RE_DEADLINE.test(text)) return { type: 'task', kind: /homework|hw/i.test(text) ? 'homework' : 'assignment', ...base, due: ev.start, end: '' };
+  if (RE_EVENT.test(text)) return { type: 'event', ...base, start: ev.start, end: ev.end || '', allDay: !!ev.allDay, subjectRaw: '' };
+  if (ev.allDay) return opts.allDayAs === 'event'
+    ? { type: 'event', ...base, start: ev.start, end: ev.end || '', allDay: true }
+    : { type: 'task', kind: 'assignment', ...base, due: ev.start, end: '' };
+  if (durMin >= 15 && durMin <= 300) return { type: 'lesson', ...base, subjectRaw: sp.subject || sp.title, start: ev.start, end: ev.end, allDay: false };
+  return { type: 'event', ...base, start: ev.start, end: ev.end || '', allDay: false };
+}
+function analyseICS(text, opts) {
+  const tz = opts.tz || 'Asia/Dubai';
+  const parsed = parseICS(text, tz);
+  const from = addDays(sod(new Date()), -30), to = addDays(sod(new Date()), 150);
+  let raw = [];
+  for (const ev of parsed.events) raw.push(...expandEvent(ev, from, to, tz));
+  raw = raw.filter(e => { const d = parseL(e.start); return d && d >= from && d <= to; });
+  const items = raw.map(e => classifyItem(e, opts));
+  const counts = { lesson: 0, task: 0, event: 0 };
+  const subjects = {};
+  items.forEach(i => { counts[i.type]++; if (i.subjectRaw) subjects[i.subjectRaw] = (subjects[i.subjectRaw] || 0) + 1; });
+  const dates = items.map(i => (i.start || i.due || '').slice(0, 10)).filter(Boolean).sort();
+  return { items, counts, subjects, calName: parsed.calName, skipped: parsed.skipped, total: parsed.events.length, range: dates.length ? [dates[0], dates[dates.length - 1]] : null };
+}
+
+/* ---------- subjects ---------- */
+const PALETTE = ['#5B7DB8', '#C77B5C', '#5E9A82', '#A877A0', '#C9A23F', '#5C9BB0', '#8584C4', '#C16A78', '#8FA24A', '#9A8070'];
+const normName = s => (s || '').toLowerCase().replace(/\b(myp|ib|dp|grade|year|class)\b/g, '').replace(/[^a-z0-9\u0600-\u06ff ]/g, ' ').replace(/\s+/g, ' ').trim();
+function findSubject(state, name) {
+  const n = normName(name); if (!n) return null;
+  return state.subjects.find(s => { const m = normName(s.name); return m === n || (n.length >= 4 && m.length >= 4 && (m.includes(n) || n.includes(m))); }) || null;
+}
+function ensureSubject(state, name, extra) {
+  const nm = (name || '').trim(); if (!nm) return 'general';
+  let s = findSubject(state, nm);
+  if (!s) {
+    s = { id: 's' + hashStr(nm.toLowerCase()), name: nm, color: PALETTE[state.subjects.filter(x => x.id !== 'general').length % PALETTE.length], teacher: '', room: '', target: 0, src: 'managebac' };
+    state.subjects.push(s);
+  }
+  if (extra) { if (extra.teacher && !s.teacher) s.teacher = extra.teacher; if (extra.room && !s.room) s.room = extra.room; }
+  return s.id;
+}
+function ensureGeneral(state) { if (!state.subjects.find(s => s.id === 'general')) state.subjects.push({ id: 'general', name: 'General', color: '#8A8FA0', teacher: '', room: '', target: 0, src: 'personal' }); }
+
+/* ---------- applying an import (sync) ---------- */
+function wipeSample(state) {
+  if (!state.sampleActive) return;
+  state.events = state.events.filter(x => x.src !== 'sample');
+  state.tasks = state.tasks.filter(x => x.src !== 'sample');
+  state.grades = state.grades.filter(x => x.src !== 'sample');
+  state.announcements = state.announcements.filter(x => x.src !== 'sample');
+  state.notifs = state.notifs.filter(x => !String(x.id).startsWith('smp'));
+  state.subjects = state.subjects.filter(s => s.src !== 'sample');
+  state.sampleActive = false;
+}
+function applyICSImport(state, analysis, subjectMap, nowIso) {
+  wipeSample(state);
+  ensureGeneral(state);
+  const res = { added: 0, updated: 0, removed: 0, subjectsNew: 0 };
+  const seen = new Set();
+  const before = state.subjects.length;
+  for (const it of analysis.items) {
+    const finalName = it.subjectRaw ? (subjectMap && subjectMap[it.subjectRaw] !== undefined ? subjectMap[it.subjectRaw] : it.subjectRaw) : '';
+    let sid = finalName ? ensureSubject(state, finalName, { teacher: it.teacher, room: it.room }) : '';
+    if (!sid) { const guess = state.subjects.find(s => s.id !== 'general' && normName(s.name).length >= 4 && normName(it.title).includes(normName(s.name))); sid = guess ? guess.id : 'general'; }
+    const id = 'mb-' + hashStr(it.uid || (it.title + (it.start || it.due)));
+    seen.add(id);
+    if (it.type === 'task') {
+      const ex = state.tasks.find(t => t.id === id);
+      const rec = { id, uid: it.uid, title: it.title, subject: sid, due: it.due, end: it.end || '', kind: it.kind, src: 'managebac' };
+      if (ex) { Object.assign(ex, rec); res.updated++; } else { state.tasks.push({ ...rec, done: false, notes: '' }); res.added++; }
+    } else {
+      const ex = state.events.find(t => t.id === id);
+      const rec = { id, uid: it.uid, title: it.title, subject: it.type === 'lesson' ? sid : '', type: it.type, start: it.start, end: it.end || '', allDay: !!it.allDay, room: it.room, teacher: it.teacher, src: 'managebac' };
+      if (ex) { Object.assign(ex, rec); res.updated++; } else { state.events.push(rec); res.added++; }
+    }
+  }
+  if (analysis.range) {
+    const [lo, hi] = analysis.range;
+    const inRange = d => d && d.slice(0, 10) >= lo && d.slice(0, 10) <= hi;
+    const keepE = [], keepT = [];
+    state.events.forEach(e => { if (e.src === 'managebac' && !seen.has(e.id) && inRange(e.start)) res.removed++; else keepE.push(e); });
+    state.tasks.forEach(t => { if (t.src === 'managebac' && !seen.has(t.id) && inRange(t.due)) res.removed++; else keepT.push(t); });
+    state.events = keepE; state.tasks = keepT;
+  }
+  res.subjectsNew = state.subjects.length - before;
+  state.settings.lastSync = { ts: nowIso, source: 'Calendar (.ics)', ...res, total: analysis.items.length };
+  state.settings.syncLog = [state.settings.lastSync, ...(state.settings.syncLog || [])].slice(0, 8);
+  return res;
+}
+
+/* ---------- grades ---------- */
+function splitCSVLine(line, d) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+    else if (c === d && !q) { out.push(cur.trim()); cur = ''; } else cur += c;
+  }
+  out.push(cur.trim()); return out;
+}
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function parseDateLoose(s) {
+  s = (s || '').trim(); if (!s) return '';
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/.exec(s);
+  if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return `${y}-${pad(+m[2])}-${pad(+m[1])}`; }
+  m = /^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?,?\s+(\d{4})/.exec(s); if (m && MONTHS[m[2].toLowerCase()] !== undefined) return `${m[3]}-${pad(MONTHS[m[2].toLowerCase()] + 1)}-${pad(+m[1])}`;
+  m = /^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/.exec(s); if (m && MONTHS[m[1].toLowerCase()] !== undefined) return `${m[3]}-${pad(MONTHS[m[1].toLowerCase()] + 1)}-${pad(+m[2])}`;
+  return '';
+}
+function parseGrades(text) {
+  const lines = (text || '').split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) throw new Error('Nothing to import. Paste rows with the columns: Subject, Assessment, Date, Criterion, Score, Max.');
+  const first = lines[0];
+  const delim = first.includes('\t') ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ',');
+  let rows = lines.map(l => splitCSVLine(l, delim));
+  const idx = { subject: 0, title: 1, date: 2, crit: 3, score: 4, max: 5 };
+  if (/subject|course|class/i.test(rows[0].join(' ')) && /score|grade|level|mark|result|criteri/i.test(rows[0].join(' '))) {
+    const h = rows.shift();
+    const find = re => h.findIndex(c => re.test(c));
+    const m = { subject: find(/subject|course|class/i), title: find(/task|assess|assignment|title|name/i), date: find(/date|due/i), crit: find(/criteri/i), score: find(/score|grade|level|mark|result|achieved/i), max: find(/\bmax|out of|total|possible/i) };
+    for (const k in m) if (m[k] >= 0) idx[k] = m[k]; else if (k !== 'crit' && k !== 'max' && k !== 'date') idx[k] = -1;
+    if (m.crit < 0) idx.crit = -1; if (m.max < 0) idx.max = -1; if (m.date < 0) idx.date = -1;
+    if (idx.subject < 0 || idx.score < 0) throw new Error('Could not find the Subject and Score columns in the header row. Use: Subject, Assessment, Date, Criterion, Score, Max.');
+  }
+  const grades = [], errors = [];
+  rows.forEach((r, n) => {
+    const get = k => (idx[k] >= 0 ? (r[idx[k]] || '') : '');
+    const subject = get('subject'), title = get('title') || 'Assessment';
+    let scoreRaw = get('score'), maxRaw = get('max');
+    const frac = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(scoreRaw);
+    if (frac) { scoreRaw = frac[1]; maxRaw = frac[2]; }
+    const score = parseFloat(scoreRaw);
+    let crit = (/^(?:criteri(?:on|a)\s*)?([A-D])\b/i.exec(get('crit')) || [])[1] || '';
+    crit = crit.toUpperCase();
+    if (!subject || isNaN(score)) { errors.push(`Row ${n + 1}: needs a subject and a numeric score.`); return; }
+    let max = parseFloat(maxRaw); if (isNaN(max)) max = crit ? 8 : 100;
+    let kind = crit && max <= 8 ? 'criterion' : (max === 7 && !crit ? 'final' : 'percent');
+    if (score > max) { errors.push(`Row ${n + 1}: score ${score} is higher than the maximum ${max}.`); return; }
+    const date = parseDateLoose(get('date')) || dKey(new Date());
+    grades.push({ id: 'g' + hashStr([subject, title, crit, date, score, max].join('|')), subject, title, crit, score, max, kind, date, src: 'managebac' });
+  });
+  return { grades, errors };
+}
+function applyGradeImport(state, parsed, nowIso) {
+  wipeSample(state); ensureGeneral(state);
+  const res = { added: 0, updated: 0 };
+  for (const g of parsed.grades) {
+    const sid = ensureSubject(state, g.subject);
+    const ex = state.grades.find(x => x.id === g.id);
+    const rec = { ...g, subject: sid };
+    if (ex) { Object.assign(ex, rec); res.updated++; } else { state.grades.push(rec); res.added++; }
+  }
+  state.settings.lastSync = { ts: nowIso, source: 'Grades (pasted)', ...res, removed: 0, total: parsed.grades.length };
+  state.settings.syncLog = [state.settings.lastSync, ...(state.settings.syncLog || [])].slice(0, 8);
+  return res;
+}
+const LEVEL_BOUNDS = [[28, 7], [24, 6], [19, 5], [15, 4], [10, 3], [6, 2], [1, 1]];
+function levelFromSum(sum) { for (const [lo, lv] of LEVEL_BOUNDS) if (sum >= lo) return lv; return 0; }
+const pctOf = g => g.score / g.max * 100;
+function subjectStats(state, sid) {
+  const gs = state.grades.filter(g => g.subject === sid).sort((a, b) => a.date.localeCompare(b.date));
+  const out = { count: gs.length, crit: {}, level: 0, finalLevel: null, avgPct: null, weakest: '', trend: gs.map(g => ({ date: g.date, pct: pctOf(g), title: g.title })) };
+  const cg = gs.filter(g => g.kind === 'criterion');
+  for (const c of ['A', 'B', 'C', 'D']) {
+    const v = cg.filter(g => g.crit === c);
+    if (v.length) out.crit[c] = { mean: v.reduce((a, g) => a + g.score, 0) / v.length, last: v[v.length - 1].score, n: v.length };
+  }
+  const keys = Object.keys(out.crit);
+  if (keys.length) {
+    const sum = keys.reduce((a, c) => a + out.crit[c].mean, 0) * (4 / keys.length);
+    out.level = levelFromSum(Math.round(sum));
+    out.weakest = keys.sort((a, b) => out.crit[a].mean - out.crit[b].mean)[0];
+  }
+  const fin = gs.filter(g => g.kind === 'final'); if (fin.length) out.finalLevel = fin[fin.length - 1].score;
+  if (gs.length) out.avgPct = gs.reduce((a, g) => a + pctOf(g), 0) / gs.length;
+  if (!out.level && out.finalLevel) out.level = Math.round(out.finalLevel);
+  return out;
+}
+const CRIT_NAMES = {
+  A: 'Criterion A', B: 'Criterion B', C: 'Criterion C', D: 'Criterion D'
+};
+
+/* ---------- planner ---------- */
+const STUDY_STEPS = ['Review notes and key terms', 'Practice questions', 'Timed practice / mock', 'Fix weak spots with flashcards', 'Final run-through'];
+function sessionsNeeded(kind) { return { exam: 5, assessment: 4, assignment: 2, homework: 1, personal: 1 }[kind] || 1; }
+function buildPlan(state, now, horizonDays) {
+  const H = horizonDays || 21, sessionMin = state.settings.sessionMin || 40, goal = state.settings.goalMin || 90;
+  const today = sod(now);
+  const items = state.tasks.filter(t => !t.done && dueDate(t) && dueDate(t) >= now && dueDate(t) <= addDays(today, H + 7)).sort((a, b) => dueDate(a) - dueDate(b));
+  const stats = {}; state.subjects.forEach(s => stats[s.id] = subjectStats(state, s.id));
+  const busy = {};
+  const addBusy = (day, a, b) => (busy[day] = busy[day] || []).push([a, b]);
+  state.events.forEach(e => { if (e.type === 'lesson' || !e.start || e.allDay || !hasTime(e.start)) return; const s = parseL(e.start), en = e.end ? parseL(e.end) : new Date(s.getTime() + 36e5); addBusy(dKey(s), s.getHours() * 60 + s.getMinutes(), en.getHours() * 60 + en.getMinutes()); });
+  const used = {}; const out = [];
+  const windows = d => (d.getDay() === 0 || d.getDay() === 6 || d.getDay() === 5 && false) ? [[10 * 60, 17 * 60]] : [[16 * 60, 20 * 60 + 30]];
+  const place = (day, mins) => {
+    const k = dKey(day); const cap = Math.round(goal * 1.5);
+    if ((used[k] || 0) + mins > cap) return null;
+    for (const [w0, w1] of windows(day)) {
+      let t = (k === dKey(today) && sod(now) <= day) ? Math.max(w0, Math.ceil((now.getHours() * 60 + now.getMinutes() + 10) / 5) * 5) : w0;
+      while (t + mins <= w1) {
+        const clash = (busy[k] || []).find(([a, b]) => t < b && t + mins > a);
+        if (!clash) { addBusy(k, t, t + mins + 5); used[k] = (used[k] || 0) + mins; return t; }
+        t = clash[1];
+      }
+    }
+    return null;
+  };
+  const scored = items.map(t => {
+    const st = stats[t.subject] || {}, sub = state.subjects.find(s => s.id === t.subject);
+    let w = 1; if (st.level) w += (7 - st.level) * 0.12; else w += 0.3;
+    if (sub && sub.target && st.level && sub.target > st.level) w += (sub.target - st.level) * 0.25;
+    const days = Math.max(0, (dueDate(t) - now) / 864e5);
+    const kw = { exam: 2.2, assessment: 1.8, assignment: 1.1, homework: 0.6 }[t.kind] || 0.8;
+    return { t, w, score: kw * w * (1 / (days + 1.5)) * 10, days };
+  }).sort((a, b) => b.score - a.score);
+  for (const { t, w, score, days } of scored) {
+    let n = sessionsNeeded(t.kind); if (w > 1.7 && n < 5 && (t.kind === 'exam' || t.kind === 'assessment')) n++;
+    const dd = dueDate(t); const last = sod(dd) > today ? addDays(sod(dd), -1) : today;
+    const span = Math.max(1, Math.round((last - today) / 864e5) + 1);
+    const prio = (t.kind === 'exam' || t.kind === 'assessment') && days <= 7 ? 'high' : days <= 3 ? 'high' : score > 2 ? 'medium' : 'low';
+    for (let i = 0; i < n; i++) {
+      const target = Math.min(span - 1, Math.floor((i + 0.6) * span / n));
+      let placed = false;
+      for (let off = 0; off < span && !placed; off++) {
+        for (const c of [target + off, target - off]) {
+          if (c < 0 || c >= span || placed) continue;
+          const day = addDays(today, c); const start = place(day, sessionMin);
+          if (start !== null) {
+            const id = `${t.id}#${i}`;
+            out.push({ id, taskId: t.id, subject: t.subject, title: t.title, step: STUDY_STEPS[Math.min(i, STUDY_STEPS.length - 1)], date: dKey(day), start: pad(Math.floor(start / 60)) + ':' + pad(start % 60), mins: sessionMin, priority: prio, n: i + 1, of: n });
+            placed = true;
+          }
+        }
+      }
+    }
+  }
+  out.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  return out;
+}
+
+/* ---------- notifications ---------- */
+function computeNotifs(state, now) {
+  const out = [];
+  const subName = id => (state.subjects.find(s => s.id === id) || {}).name || 'General';
+  for (const t of state.tasks) {
+    if (t.done) continue; const d = dueDate(t); if (!d) continue;
+    const hrs = (d - now) / 36e5, label = `${subName(t.subject)} · ${hasTime(t.due) ? t.due.replace('T', ' ') : t.due}`;
+    const big = t.kind === 'exam' || t.kind === 'assessment';
+    if (hrs < 0 && hrs > -24 * 14) out.push({ id: `over:${t.id}`, level: 'bad', title: `Deadline passed: ${t.title}`, body: label });
+    else if (hrs >= 0 && hrs <= 24) out.push({ id: `d24:${t.id}`, level: 'warn', title: `Due within 24 hours: ${t.title}`, body: label });
+    else if (hrs > 24 && hrs <= (big ? 24 * 5 : 48)) out.push({ id: `d${big ? 5 : 2}:${t.id}`, level: big ? 'warn' : 'info', title: `${big ? (t.kind === 'exam' ? 'Exam' : 'Assessment') : 'Coming up'}: ${t.title}`, body: label });
+  }
+  const ls = state.settings.lastSync;
+  if (ls && (now - new Date(ls.ts)) > 48 * 36e5) out.push({ id: `stale:${dKey(now)}`, level: 'info', title: 'ManageBac data may be out of date', body: 'Last sync was more than 2 days ago. Import the latest calendar to refresh.' });
+  return out;
+}
+
+/* ---------- sample data (clearly flagged src:'sample') ---------- */
+function makeSample(now) {
+  const base = startOfWeek(now);
+  const S = [
+    ['Language and Literature', 'Ms. Hart', 'B204', '#5B7DB8', 6],
+    ['Mathematics', 'Mr. Rahman', 'C110', '#C77B5C', 6],
+    ['Sciences', 'Dr. Okafor', 'Lab 2', '#5E9A82', 6],
+    ['Individuals and Societies', 'Mr. Lindqvist', 'B118', '#A877A0', 5],
+    ['Language Acquisition', 'Mme. Laurent', 'A302', '#C9A23F', 5],
+    ['Design', 'Ms. Chen', 'D001', '#5C9BB0', 6],
+    ['Physical and Health Education', 'Coach Idris', 'Gym', '#8584C4', 5],
+    ['Arts', 'Ms. Varga', 'Art 1', '#C16A78', 5]
+  ].map((a, i) => ({ id: 'smp-s' + i, name: a[0], teacher: a[1], room: a[2], color: a[3], target: a[4], src: 'sample' }));
+  const slots = [['08:00', '08:50'], ['08:55', '09:45'], ['10:05', '10:55'], ['11:00', '11:50'], ['12:30', '13:20'], ['13:25', '14:15']];
+  const pat = [[0, 1, 2, 3, 4, 5], [1, 2, 0, 5, 3, 6], [2, 0, 4, 1, 7, 3], [3, 4, 1, 0, 2, 5], [5, 3, 6, 2, 0, 1]];
+  const events = [];
+  for (let w = -1; w <= 3; w++) for (let d = 0; d < 5; d++) {
+    const day = addDays(base, w * 7 + d);
+    slots.forEach((sl, p) => { const s = S[pat[d][p]]; events.push({ id: `smp-e-${w}-${d}-${p}`, title: s.name, subject: s.id, type: 'lesson', start: dKey(day) + 'T' + sl[0], end: dKey(day) + 'T' + sl[1], allDay: false, room: s.room, teacher: s.teacher, src: 'sample' }); });
+    if (d === 1 || d === 3) events.push({ id: `smp-p-${w}-${d}`, title: 'Football training', subject: '', type: 'personal', start: dKey(day) + 'T16:30', end: dKey(day) + 'T17:30', allDay: false, room: '', teacher: '', src: 'sample' });
+  }
+  const T = (n, title, sub, off, time, kind) => ({ id: 'smp-t' + n, title, subject: S[sub].id, due: dKey(addDays(sod(now), off)) + (time ? 'T' + time : ''), end: '', kind, done: off < -1 && n % 2 === 0, notes: '', src: 'sample' });
+  const tasks = [
+    T(1, 'Unit 4 algebra test', 1, 3, '09:45', 'assessment'),
+    T(2, 'Poetry analysis essay draft', 0, 2, '', 'assignment'),
+    T(3, 'Photosynthesis lab report', 2, 5, '', 'assignment'),
+    T(4, 'Revision worksheet 4.2', 1, 1, '', 'homework'),
+    T(5, 'Source analysis: Industrial Revolution', 3, 6, '', 'assignment'),
+    T(6, 'Vocabulary quiz: la famille', 4, 4, '10:05', 'assessment'),
+    T(7, 'End of unit chemistry exam', 2, 12, '10:05', 'exam'),
+    T(8, 'Prototype evaluation', 5, 9, '', 'assignment'),
+    T(9, 'Reading log week 12', 0, -1, '', 'homework'),
+    T(10, 'Geometry practice set', 1, -4, '', 'homework'),
+    T(11, 'Skills reflection', 6, 8, '', 'assignment')
+  ];
+  const G = (n, sub, title, crit, score, off) => ({ id: 'smp-g' + n, subject: S[sub].id, title, crit, score, max: 8, kind: 'criterion', date: dKey(addDays(sod(now), off)), src: 'sample' });
+  const grades = [
+    G(1, 1, 'Fractions and ratio test', 'A', 6, -40), G(2, 1, 'Fractions and ratio test', 'C', 5, -40), G(3, 1, 'Investigation: patterns', 'B', 5, -26), G(4, 1, 'Investigation: patterns', 'C', 6, -26), G(5, 1, 'Unit 3 test', 'A', 7, -12), G(6, 1, 'Unit 3 test', 'D', 6, -12),
+    G(7, 0, 'Narrative writing', 'B', 6, -33), G(8, 0, 'Narrative writing', 'D', 5, -33), G(9, 0, 'Novel response', 'A', 5, -9), G(10, 0, 'Novel response', 'C', 6, -9),
+    G(11, 2, 'Cell structure lab', 'B', 4, -30), G(12, 2, 'Cell structure lab', 'C', 5, -30), G(13, 2, 'Energy unit test', 'A', 5, -7), G(14, 2, 'Energy unit test', 'D', 4, -7),
+    G(15, 3, 'Trade routes essay', 'A', 5, -20), G(16, 3, 'Trade routes essay', 'D', 4, -20),
+    G(17, 4, 'Oral presentation', 'C', 6, -14), G(18, 4, 'Listening test', 'A', 5, -3)
+  ];
+  const announcements = [
+    { id: 'smp-a1', title: 'Sample: Parent-teacher conferences', body: 'Booking opens next week. (Sample announcement)', date: dKey(addDays(sod(now), -1)), src: 'sample' },
+    { id: 'smp-a2', title: 'Sample: Library extended hours', body: 'Open until 5 pm during exam weeks. (Sample announcement)', date: dKey(addDays(sod(now), -3)), src: 'sample' }
+  ];
+  return { subjects: S, events, tasks, grades, announcements };
+}
+function freshState(now) {
+  const s = makeSample(now);
+  return {
+    v: 1, updatedAt: 0, sampleActive: true,
+    subjects: s.subjects, events: s.events, tasks: s.tasks, grades: s.grades, announcements: s.announcements,
+    notifs: [], plan: { done: {} }, decks: [], materials: [],
+    settings: { name: '', goalMin: 90, sessionMin: 40, mypYear: 4, theme: 'system', lastSync: null, syncLog: [], tz: 'Asia/Dubai', browserNotifs: false }
+  };
+}
+
+/* ---------- live deadlines from the server (api/deadlines.js) ---------- */
+function applyDeadlines(state, list, nowIso) {
+  wipeSample(state); ensureGeneral(state);
+  const res = { added: 0, updated: 0, removed: 0 }, seen = new Set();
+  for (const d of list) {
+    const start = d.allDay ? d.date : dtKey(new Date(d.due));
+    const it = classifyItem({ uid: d.uid, summary: d.title, desc: d.description, loc: d.location, start, end: '', allDay: !!d.allDay }, { allDayAs: 'task' });
+    const kind = it.type === 'task' ? it.kind : 'assignment';
+    const sid = it.subjectRaw ? ensureSubject(state, it.subjectRaw, { teacher: it.teacher }) : (() => { const g = state.subjects.find(s => s.id !== 'general' && normName(s.name).length >= 4 && normName(it.title).includes(normName(s.name))); return g ? g.id : 'general'; })();
+    const id = 'mb-' + hashStr(d.uid || (d.title + start));
+    seen.add(id);
+    const rec = { id, uid: d.uid, title: it.title, subject: sid, due: start, end: '', kind, src: 'managebac' };
+    const ex = state.tasks.find(t => t.id === id);
+    if (ex) { Object.assign(ex, rec); res.updated++; } else { state.tasks.push({ ...rec, done: false, notes: '' }); res.added++; }
+  }
+  const today = dKey(new Date());
+  state.tasks = state.tasks.filter(t => { const gone = t.src === 'managebac' && !seen.has(t.id) && (t.due || '').slice(0, 10) >= today; if (gone) res.removed++; return !gone; });
+  state.settings.lastSync = { ts: nowIso, source: 'Live from ManageBac', ...res, total: list.length };
+  state.settings.syncLog = [state.settings.lastSync, ...(state.settings.syncLog || [])].slice(0, 8);
+  return res;
+}
+/* ===== APP ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const LS_KEY = 'homeroom.v1', LS_FEED = 'homeroom.feed', LS_AKEY = 'homeroom.key';
+const getKey = () => { try { return localStorage.getItem(LS_AKEY) || ''; } catch (e) { return ''; } };
+let S, NOW = new Date(), dbh = null, uidv = null;
+const U = { week: 0, taskTab: 'upcoming', taskGroup: 'due', gradeSub: '', more: false, pending: null, pendingText: '', aiTool: 'notes', aiSub: '', aiTopic: '', aiOut: '', aiBusy: false, aiMats: null, aiLast: null, deckRun: null, save: '', remote: 'pending', confirmReset: false, grading: '', gradeText: '' };
+let ctl = null;
+
+const ICONS = {
+  home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', tasks: 'M4 5h16v14H4zM8 12l3 3 5-6',
+  layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', chart: 'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3', target: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z',
+  spark: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', bell: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4',
+  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+  plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', refresh: 'M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5', check: 'M4 12l5 5L20 6',
+  more: 'M5 12h.01M12 12h.01M19 12h.01', copy: 'M8 8h12v12H8zM4 16V4h12'
+};
+const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ''}"/></svg>`;
+const NAV = [['home', 'Home', 'home'], ['timetable', 'Timetable', 'calendar'], ['tasks', 'Tasks', 'tasks'], ['subjects', 'Subjects', 'layers'], ['grades', 'Grades', 'chart'], ['planner', 'Planner', 'target'], ['study', 'Study assistant', 'spark'], ['alerts', 'Notifications', 'bell'], ['connect', 'ManageBac', 'link'], ['profile', 'Settings', 'user']];
+
+/* ---------- formatting ---------- */
+const fmtDay = d => `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+const fmtT = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+function rel(d) { const n = Math.round((sod(d) - sod(NOW)) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : fmtDay(d); }
+function humanDur(ms) { const m = Math.round(ms / 6e4); if (m < 60) return m + ' min'; const h = Math.round(m / 60); if (h < 48) return h + ' h'; return Math.round(h / 24) + ' days'; }
+const dueLabel = t => { const d = dueDate(t); return rel(d) + (hasTime(t.due) ? ' · ' + fmtT(d) : ''); };
+const countdown = t => { const ms = dueDate(t) - NOW; return ms < 0 ? humanDur(-ms) + ' overdue' : 'in ' + humanDur(ms); };
+function ago(iso) { const ms = NOW - new Date(iso); if (ms < 6e4) return 'just now'; if (ms < 36e5) return Math.round(ms / 6e4) + ' min ago'; if (ms < 864e5) return Math.round(ms / 36e5) + ' h ago'; return Math.round(ms / 864e5) + ' days ago'; }
+const subj = id => S.subjects.find(s => s.id === id) || { id: 'general', name: 'General', color: '#8A8FA0' };
+const KIND = { exam: 'Exam', assessment: 'Assessment', assignment: 'Assignment', homework: 'Homework', personal: 'Personal' };
+const byStart = (a, b) => (a.start || '').localeCompare(b.start || '');
+const empty = (t, m) => `<div class="empty"><b>${esc(t)}</b>${m ? esc(m) : ''}</div>`;
+const smpTag = x => x.src === 'sample' ? '<span class="tag smp">Sample</span>' : '';
+const MYP_CRIT = [
+  [/acqui|french|spanish|arabic|german|chinese|mandarin|hindi|urdu|language b/i, ['Comprehending spoken and visual text', 'Comprehending written and visual text', 'Communicating in response', 'Using language']],
+  [/math/i, ['Knowing and understanding', 'Investigating patterns', 'Communicating', 'Applying maths in real-world contexts']],
+  [/scien|biolog|chem|phys(?!ical)/i, ['Knowing and understanding', 'Inquiring and designing', 'Processing and evaluating', 'Reflecting on the impacts of science']],
+  [/individ|societ|histor|geograph|econom/i, ['Knowing and understanding', 'Investigating', 'Communicating', 'Thinking critically']],
+  [/design|technolog|digital/i, ['Inquiring and analysing', 'Developing ideas', 'Creating the solution', 'Evaluating']],
+  [/physical|health|\bpe\b|sport/i, ['Knowing and understanding', 'Planning for performance', 'Applying and performing', 'Reflecting and improving']],
+  [/lit|english|language/i, ['Analysing', 'Organizing', 'Producing text', 'Using language']],
+  [/art|music|drama|visual/i, ['Knowing and understanding', 'Developing skills', 'Thinking creatively', 'Responding']]
+];
+function critName(sname, c) { const m = MYP_CRIT.find(x => x[0].test(sname || '')); const i = 'ABCD'.indexOf(c); return m && i >= 0 ? m[1][i] : ''; }
+
+/* ---------- state + persistence ---------- */
+function normalize(s) {
+  s.settings = Object.assign({ name: '', goalMin: 90, sessionMin: 40, mypYear: 4, theme: 'system', lastSync: null, syncLog: [], tz: 'Asia/Dubai', browserNotifs: false }, s.settings || {});
+  ['subjects', 'events', 'tasks', 'grades', 'announcements', 'notifs', 'decks', 'materials', 'notes'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  s.plan = s.plan || { done: {} }; s.plan.done = s.plan.done || {}; s.plan.logs = s.plan.logs || {};
+  ensureGeneral(s); return s;
+}
+function loadLocal() { try { const r = localStorage.getItem(LS_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } }
+let saveTimer;
+function touch() {
+  S.updatedAt = Date.now(); saveLocal(); clearTimeout(saveTimer);
+  if (dbh) { setSave('saving'); saveTimer = setTimeout(saveRemote, 1000); } else if (U.remote === 'pending') { U.dirty = true; } else setSave('local');
+}
+function setSave(s) { U.save = s; ['#savechip','#savechip2'].forEach(q => { const el = $(q); if (el) el.innerHTML = saveChip(); }); }
+function saveChip() {
+  const m = { saving: ['warn', 'Saving…'], saved: ['good', 'Saved to your account'], local: ['warn', 'Saved on this device only'], error: ['bad', 'Could not save to your account'], '': ['', U.remote === 'ready' ? 'Saved to your account' : (U.remote === 'off' ? 'Saved on this device only' : 'Loading…')] }[U.save] || ['', ''];
+  return `<span class="dot ${m[0]}"></span>${esc(m[1])}`;
+}
+async function loadRemote() {
+  const col = dbh.collection('data/users/' + uidv);
+  const m = await col.doc('stmeta').get(); if (!m.exists) { U.remoteN = 0; return null; }
+  const n = m.data().n; U.remoteN = n; let s = '';
+  for (let i = 0; i < n; i++) { const d = await col.doc('st' + i).get(); if (!d.exists) return null; s += d.data().d; }
+  try { const o = JSON.parse(s); return o && o.v === 1 ? o : null; } catch (e) { return null; }
+}
+async function saveRemote() {
+  if (!dbh) return;
+  if (U.saving) { U.dirty = true; return; }
+  U.saving = true; U.dirty = false; setSave('saving');
+  try {
+    const json = JSON.stringify(S), CH = 60000, n = Math.max(1, Math.ceil(json.length / CH)), col = dbh.collection('data/users/' + uidv);
+    for (let i = 0; i < n; i++) await col.doc('st' + i).set({ i, d: json.slice(i * CH, (i + 1) * CH) });
+    await col.doc('stmeta').set({ n, updatedAt: S.updatedAt, len: json.length });
+    for (let i = n; i < (U.remoteN || 0); i++) await col.doc('st' + i).delete();
+    U.remoteN = n; setSave('saved');
+  } catch (e) { setSave('error'); }
+  U.saving = false; if (U.dirty) saveRemote();
+}
+async function initDb() {
+  try {
+    const c = window.claude; if (!c || !c.use) { U.remote = 'off'; return setSave(''); }
+    const tm = new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 10000));
+    const [db, user] = await Promise.race([Promise.all([c.use('db'), c.use('user')]), tm]);
+    if (!db || !user) { U.remote = 'off'; return setSave(''); }
+    uidv = await user.id(); if (!uidv) { U.remote = 'off'; return setSave(''); }
+    dbh = db;
+    const remote = await Promise.race([loadRemote(), tm]);
+    U.remote = 'ready';
+    if (remote && remote.updatedAt > (S.updatedAt || 0)) { S = normalize(remote); saveLocal(); applyTheme(); syncNotifs(false); render(); }
+    else if (S.updatedAt && (!remote || S.updatedAt > remote.updatedAt)) saveRemote();
+    if (U.dirty) saveRemote();
+    setSave(U.save === 'saving' ? 'saving' : '');
+  } catch (e) { U.remote = 'off'; dbh = null; setSave('local'); }
+}
+function applyTheme() { const t = S.settings.theme, r = document.documentElement; if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme'); }
+
+/* ---------- notifications ---------- */
+function syncNotifs(announce) {
+  const act = computeNotifs(S, NOW).map(a => S.sampleActive ? { ...a, title: 'Sample · ' + a.title } : a);
+  const byId = new Map(S.notifs.map(n => [n.id, n])); const next = [], fresh = [];
+  for (const a of act) { const ex = byId.get(a.id); if (ex) next.push({ ...ex, title: a.title, body: a.body, level: a.level }); else { const n = { ...a, ts: NOW.toISOString(), read: false }; next.push(n); fresh.push(n); } }
+  S.notifs = next; saveLocal();
+  if (announce && fresh.length) { toast(fresh[0].title + (fresh.length > 1 ? ` (+${fresh.length - 1} more)` : '')); fresh.slice(0, 3).forEach(browserNotify); }
+}
+function browserNotify(n) { try { if (S.settings.browserNotifs && 'Notification' in window && Notification.permission === 'granted') new Notification(n.title, { body: n.body }); } catch (e) { } }
+const unread = () => S.notifs.filter(n => !n.read).length;
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+
+/* ---------- shared UI bits ---------- */
+function sampleBanner() {
+  if (!S.sampleActive) return '';
+  return `<div class="banner smp"><div class="grow"><b>You are looking at sample data.</b> Nothing here comes from your ManageBac account yet. Import your calendar and grades to replace it.</div><a class="btn sm pri" href="#connect">Connect ManageBac</a><button class="btn sm" data-act="removeSample">Remove sample data</button></div>`;
+}
+function syncChip() {
+  const ls = S.settings.lastSync;
+  return ls ? `<span class="chip"><span class="dot good"></span>Last sync <b>${esc(ago(ls.ts))}</b></span>` : `<span class="chip"><span class="dot warn"></span>Never synced</span>`;
+}
+function head(title, sub, extra) { return `<div class="top"><h1>${esc(title)}${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</h1>${extra || ''}${syncChip()}${U.live && getKey() ? `<button class="btn pri sm" data-act="liveSync">${icon('refresh')}${U.syncing ? 'Syncing…' : 'Sync'}</button>` : `<a class="btn pri sm" href="#connect">${icon('refresh')}Sync</a>`}</div>`; }
+function ring(pct, big, small, color) {
+  const r = 44, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, pct));
+  return `<div class="ring"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="10"/><circle cx="52" cy="52" r="${r}" fill="none" stroke="${color || 'var(--accent)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}"/></svg><div class="v"><div>${big}<small>${small}</small></div></div></div>`;
+}
+function taskRow(t) {
+  const sb = subj(t.subject), d = dueDate(t), over = !t.done && d && d < NOW;
+  return `<div class="li ${t.done ? 'done' : ''}"><button class="chk ${t.done ? 'on' : ''}" data-act="toggleTask" data-id="${esc(t.id)}" aria-label="${t.done ? 'Mark as not done' : 'Mark as done'}">${t.done ? icon('check') : ''}</button>
+  <div class="grow"><div class="t">${esc(t.title)}</div><div class="m"><span class="sdot" style="background:${sb.color}"></span>${esc(sb.name)} · ${esc(dueLabel(t))}${!t.done ? ' · ' + esc(countdown(t)) : ''}</div></div>
+  ${over ? '<span class="tag bad">Overdue</span>' : ''}<span class="kind k-${t.kind}">${KIND[t.kind] || 'Task'}</span>${smpTag(t)}${t.src === 'personal' ? `<button class="btn ghost iconbtn" data-act="delTask" data-id="${esc(t.id)}" aria-label="Delete task">${icon('x')}</button>` : ''}</div>`;
+}
+function subjOptions(sel, withNone) { return (withNone ? '<option value="">All subjects</option>' : '') + S.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === sel ? 'selected' : ''}>${esc(s.name)}</option>`).join(''); }
+function lineChart(series, opts) {
+  const W = 640, H = 230, L = 36, R = 12, T = 12, B = 28; opts = opts || {};
+  const pts = series.flatMap(s => s.pts); if (!pts.length) return empty('No grades yet', 'Import grades or add one to see progress.');
+  const ds = pts.map(p => parseL(p.date).getTime()); let lo = Math.min(...ds), hi = Math.max(...ds); if (hi - lo < 864e5 * 7) { lo -= 864e5 * 3; hi += 864e5 * 3; }
+  const x = t => L + (t - lo) / (hi - lo) * (W - L - R), y = v => T + (1 - v / 100) * (H - T - B);
+  let g = ''; [0, 25, 50, 75, 100].forEach(v => { g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`; });
+  const fl = d => { const x = new Date(d); return `${x.getDate()} ${MON[x.getMonth()]}`; };
+  let body = '';
+  series.forEach(s => {
+    const p = s.pts.map(q => [x(parseL(q.date).getTime()), y(q.pct), q]);
+    if (p.length > 1) body += `<polyline fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round" points="${p.map(a => a[0].toFixed(1) + ',' + a[1].toFixed(1)).join(' ')}"/>`;
+    p.forEach((a, i) => body += `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${i === p.length - 1 ? 4.5 : 3}" fill="${s.color}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(s.name)}: ${esc(a[2].title)} ${a[2].pct.toFixed(0)}%</title></circle>`);
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grade history chart"><g class="grid">${g}</g><text x="${L}" y="${H - 8}">${fl(lo)}</text><text x="${W - R}" y="${H - 8}" text-anchor="end">${fl(hi)}</text>${body}</svg>`;
+}
+function critBars(sid) {
+  const st = subjectStats(S, sid), sb = subj(sid); const ks = ['A', 'B', 'C', 'D'].filter(c => st.crit[c]);
+  if (!ks.length) return '';
+  return ks.map(c => { const v = st.crit[c].mean; return `<div style="margin:9px 0"><div class="row" style="justify-content:space-between;gap:8px"><span class="small"><b>${c}</b> ${esc(critName(sb.name, c))}</span><span class="small" style="font-family:var(--f-mono)">${v.toFixed(1)} / 8</span></div><div class="meter"><i style="width:${v / 8 * 100}%;background:${v < 4.5 ? 'var(--bad)' : v < 6 ? 'var(--warn)' : 'var(--good)'}"></i></div></div>`; }).join('');
+}
+
+/* ---------- pages ---------- */
+const sessionsToday = () => buildPlan(S, NOW, 21).filter(p => p.date === dKey(NOW));
+function minutesToday() { const k = dKey(NOW); let m = S.plan.logs[k] || 0; Object.values(S.plan.done).forEach(d => { if (d.date === k) m += d.mins; }); return m; }
+
+function pageHome() {
+  const today = dKey(NOW), lessons = S.events.filter(e => e.type === 'lesson' && (e.start || '').slice(0, 10) === today).sort(byStart);
+  const nextIdx = lessons.findIndex(e => parseL(e.start) > NOW);
+  const open = S.tasks.filter(t => !t.done && dueDate(t)).sort((a, b) => dueDate(a) - dueDate(b));
+  const soon = open.filter(t => dueDate(t) >= addDays(sod(NOW), -3)).slice(0, 6);
+  const tests = open.filter(t => (t.kind === 'exam' || t.kind === 'assessment') && dueDate(t) >= NOW).slice(0, 4);
+  const grades = [...S.grades].sort((a, b) => b.date.localeCompare(a.date));
+  const seen = new Set(), recent = []; for (const g of grades) { const k = g.subject + g.title + g.date; if (!seen.has(k)) { seen.add(k); recent.push(g); } if (recent.length >= 5) break; }
+  const mins = minutesToday(), goal = S.settings.goalMin, sess = sessionsToday();
+  const evs = S.events.filter(e => e.type === 'event' && (e.start || '').slice(0, 10) >= today).sort(byStart).slice(0, 4);
+  const ann = [...S.announcements].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const hr = NOW.getHours(), greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const lessonsHtml = lessons.length ? `<div class="list">${lessons.map((e, i) => {
+    const s = parseL(e.start), en = parseL(e.end), cur = s <= NOW && NOW < en, sb = subj(e.subject);
+    return `<div class="li ${cur ? 'now' : ''}"><span class="time" style="width:46px">${fmtT(s)}<br>${fmtT(en)}</span><span class="bar" style="background:${sb.color}"></span><div class="grow"><div class="t">${esc(sb.name)}</div><div class="m">${esc([e.room, e.teacher].filter(Boolean).join(' · ') || 'No room or teacher listed')}</div></div>${cur ? '<span class="tag acc">Now</span>' : i === nextIdx ? '<span class="tag">Next</span>' : ''}${smpTag(e)}</div>`;
+  }).join('')}</div>` : empty('No lessons today', S.events.some(e => e.type === 'lesson') ? 'Enjoy the free day, or use it to revise.' : 'Import your ManageBac calendar to see your timetable.');
+  const progress = S.subjects.filter(s => s.id !== 'general').map(s => { const st = subjectStats(S, s.id); return `<a href="#subject-${esc(s.id)}" style="text-decoration:none;color:inherit"><div class="row" style="justify-content:space-between;margin-top:10px"><span class="small"><span class="sdot" style="background:${s.color}"></span> ${esc(s.name)}</span><span class="small" style="font-family:var(--f-mono)">${st.level ? 'L' + st.level : '–'}${s.target ? ' / target ' + s.target : ''}</span></div><div class="meter"><i style="width:${(st.level || 0) / 7 * 100}%;background:${s.color}"></i>${s.target ? `<u style="left:${s.target / 7 * 100}%"></u>` : ''}</div></a>`; }).join('') || empty('No subjects yet', 'Subjects appear after you import your calendar.');
+  return `<div class="page">${head(`${greet}${S.settings.name ? ', ' + S.settings.name : ''}`, fmtDay(NOW) + ' · ' + fmtT(NOW))}${sampleBanner()}
+  <div class="grid">
+   <div class="card c7"><div class="hd"><h2>Today's timetable</h2><a class="btn sm ghost" href="#timetable">Week view</a></div>${lessonsHtml}</div>
+   <div class="card c5"><div class="hd"><h2>Study goal today</h2><a class="btn sm ghost" href="#planner">Planner</a></div>
+     <div class="row" style="gap:16px;flex-wrap:nowrap">${ring(mins / goal, mins, 'of ' + goal + ' min')}<div style="min-width:0;flex:1"><div class="small muted" style="margin-bottom:6px">${sess.length ? 'Planned sessions' : 'No sessions planned for today'}</div>${sess.slice(0, 3).map(p => `<div class="row" style="gap:8px;margin:5px 0;flex-wrap:nowrap"><button class="chk ${S.plan.done[p.id] ? 'on' : ''}" data-act="toggleSession" data-id="${esc(p.id)}" aria-label="Mark session done">${S.plan.done[p.id] ? icon('check') : ''}</button><span class="small" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.start} · ${esc(subj(p.subject).name)}</span></div>`).join('')}<button class="btn sm" style="margin-top:8px" data-act="logMin" data-m="15">+ Log 15 min</button></div></div></div>
+   <div class="card c7"><div class="hd"><h2>Upcoming deadlines</h2><a class="btn sm ghost" href="#tasks">All tasks</a></div>${soon.length ? `<div class="list">${soon.map(taskRow).join('')}</div>` : empty('Nothing due soon', 'Import your calendar or add a task.')}</div>
+   <div class="card c5"><div class="hd"><h2>Tests and exams</h2></div>${tests.length ? `<div class="list">${tests.map(t => { const sb = subj(t.subject); return `<div class="li"><span class="bar" style="background:${sb.color}"></span><div class="grow"><div class="t">${esc(t.title)}</div><div class="m">${esc(sb.name)} · ${esc(dueLabel(t))}</div></div><span class="kind k-${t.kind}">${esc(countdown(t))}</span></div>`; }).join('')}</div>` : empty('No tests or exams coming up')}</div>
+   <div class="card c5"><div class="hd"><h2>Recent grades</h2><a class="btn sm ghost" href="#grades">All grades</a></div>${recent.length ? `<div class="list">${recent.map(g => `<div class="li"><span class="bar" style="background:${subj(g.subject).color}"></span><div class="grow"><div class="t">${esc(g.title)}</div><div class="m">${esc(subj(g.subject).name)} · ${esc(g.date)}</div></div><div class="lv">${g.score}<small>/${g.max}${g.crit ? ' ' + g.crit : ''}</small></div>${smpTag(g)}</div>`).join('')}</div>` : empty('No grades yet', 'Paste your ManageBac results on the ManageBac page.')}</div>
+   <div class="card c7"><div class="hd"><h2>Academic progress</h2><span class="lbl">Level 1–7 · line = target</span></div>${progress}</div>
+   <div class="card c12"><div class="hd"><h2>Announcements and school events</h2></div><div class="grid" style="gap:12px">${[...ann.map(a => `<div class="c6"><div class="t" style="font-weight:600">${esc(a.title)} ${smpTag(a)}</div><div class="small muted">${esc(a.date)} · ${esc(a.body)}</div></div>`), ...evs.map(e => `<div class="c6"><div class="t" style="font-weight:600">${esc(e.title)}</div><div class="small muted">${esc(rel(parseL(e.start)))} · School event from ManageBac ${smpTag(e)}</div></div>`)].join('') || `<div class="c12">${empty('No announcements', 'ManageBac does not put announcements in the calendar feed. Add important ones yourself below.')}</div>`}</div>
+    <form class="f" data-form="addAnn" style="margin-top:14px"><div class="fld wide"><label for="an1">Add an announcement</label><input id="an1" name="title" type="text" placeholder="e.g. Maths test moved to Thursday" required></div><button class="btn sm">Add</button></form></div>
+  </div></div>`;
+}
+
+function weekItems(mon) {
+  const days = [...Array(7)].map((_, i) => addDays(mon, i)), plan = buildPlan(S, NOW, 28);
+  return days.map(d => {
+    const k = dKey(d), timed = [], allday = [];
+    S.events.forEach(e => { if ((e.start || '').slice(0, 10) !== k) return; if (e.allDay || !hasTime(e.start)) allday.push({ title: e.title, color: '#8A8FA0', id: e.id, personal: e.src === 'personal' }); else timed.push({ kind: e.type, title: e.type === 'lesson' ? subj(e.subject).name : e.title, sub: [e.room, e.teacher].filter(Boolean).join(' · '), start: parseL(e.start), end: e.end ? parseL(e.end) : new Date(parseL(e.start).getTime() + 36e5), color: e.type === 'lesson' ? subj(e.subject).color : (e.type === 'personal' ? '#8584C4' : '#8A8FA0'), id: e.id, personal: e.src === 'personal' }); });
+    S.tasks.forEach(t => { if (t.done || (t.due || '').slice(0, 10) !== k) return; if (hasTime(t.due)) { const s = parseL(t.due); timed.push({ kind: 'task', title: (KIND[t.kind] || 'Due') + ': ' + t.title, sub: subj(t.subject).name, start: s, end: t.end ? parseL(t.end) : new Date(s.getTime() + 36e5), color: subj(t.subject).color }); } else allday.push({ title: 'Due: ' + t.title, color: subj(t.subject).color }); });
+    plan.filter(p => p.date === k && !S.plan.done[p.id]).forEach(p => { const s = parseL(k + 'T' + p.start); timed.push({ kind: 'plan', title: 'Study: ' + subj(p.subject).name, sub: p.step, start: s, end: new Date(s.getTime() + p.mins * 6e4), color: subj(p.subject).color }); });
+    return { d, k, timed, allday };
+  });
+}
+function layoutLanes(items) {
+  items.sort((a, b) => a.start - b.start); let cl = [], end = 0;
+  const flush = () => { if (!cl.length) return; const n = Math.max(...cl.map(i => i.lane)) + 1; cl.forEach(i => i.n = n); cl = []; };
+  for (const it of items) { if (cl.length && it.start >= end) { flush(); end = 0; } const used = new Set(cl.filter(c => c.end > it.start).map(c => c.lane)); let l = 0; while (used.has(l)) l++; it.lane = l; cl.push(it); end = Math.max(end, +it.end); }
+  flush(); return items;
+}
+function pageTimetable() {
+  const mon = addDays(startOfWeek(NOW), U.week * 7), wk = weekItems(mon);
+  const showWk = wk.slice(5).some(d => d.timed.length || d.allday.length), nd = showWk ? 7 : 5, days = wk.slice(0, nd);
+  let h0 = 8, h1 = 16; days.forEach(d => d.timed.forEach(i => { h0 = Math.min(h0, i.start.getHours()); h1 = Math.max(h1, i.end.getHours() + (i.end.getMinutes() ? 1 : 0)); })); h0 = Math.max(0, h0 - 0); h1 = Math.min(24, h1 + 1);
+  const HH = 54, total = (h1 - h0) * HH, today = dKey(NOW);
+  const hrs = [...Array(h1 - h0 + 1)].map((_, i) => `<span style="top:${i * HH}px">${pad(h0 + i)}:00</span>`).join('');
+  const cols = days.map(d => {
+    const items = layoutLanes(d.timed.map(i => ({ ...i }))); const isT = d.k === today;
+    const blocks = items.map(i => {
+      const top = ((i.start.getHours() * 60 + i.start.getMinutes()) - h0 * 60) / 60 * HH, hgt = Math.max(24, (i.end - i.start) / 36e5 * HH - 2);
+      const w = 100 / i.n, cur = isT && i.kind === 'lesson' && i.start <= NOW && NOW < i.end;
+      return `<div class="blk ${i.kind === 'plan' ? 'plan' : ''} ${i.kind === 'task' ? 'task' : ''} ${cur ? 'cur' : ''}" style="--c:${i.color};top:${top}px;height:${hgt}px;left:calc(${i.lane * w}% + 2px);width:calc(${w}% - 4px)" title="${esc(i.title + ' ' + fmtT(i.start) + '–' + fmtT(i.end))}"><b>${esc(i.title)}</b><span>${fmtT(i.start)}–${fmtT(i.end)}${i.sub ? ' · ' + esc(i.sub) : ''}</span>${i.personal ? `<button class="x" data-act="delEvent" data-id="${esc(i.id)}" aria-label="Delete">${icon('x')}</button>` : ''}</div>`;
+    }).join('');
+    const nowY = isT ? ((NOW.getHours() * 60 + NOW.getMinutes()) - h0 * 60) / 60 * HH : -1;
+    const lines = [...Array(h1 - h0)].map((_, i) => `<div class="hl" style="top:${i * HH}px"></div>`).join('');
+    return `<div class="col ${isT ? 'today' : ''}" style="height:${total}px">${lines}${blocks}${nowY >= 0 && nowY <= total ? `<div class="nowline" style="top:${nowY}px"></div>` : ''}</div>`;
+  }).join('');
+  const heads = days.map(d => `<div class="dh ${d.k === today ? 'today' : ''}">${DOW[d.d.getDay()]}<small>${d.d.getDate()} ${MON[d.d.getMonth()]}</small></div>`).join('');
+  const ads = days.map(d => `<div class="ad">${d.allday.map(a => `<div class="apill" style="--c:${a.color}" title="${esc(a.title)}">${esc(a.title)}${a.personal ? `<button class="x" style="border:0;background:none;cursor:pointer;color:var(--muted)" data-act="delEvent" data-id="${esc(a.id)}" aria-label="Delete">×</button>` : ''}</div>`).join('')}</div>`).join('');
+  const hasAny = S.events.some(e => e.type === 'lesson');
+  return `<div class="page">${head('Timetable', `${fmtDay(mon)} – ${fmtDay(addDays(mon, nd - 1))}`, `<div class="row"><button class="btn sm iconbtn" data-act="wk" data-d="-1" aria-label="Previous week">‹</button><button class="btn sm" data-act="wk" data-d="0">This week</button><button class="btn sm iconbtn" data-act="wk" data-d="1" aria-label="Next week">›</button></div>`)}${sampleBanner()}
+  ${hasAny ? '' : `<div class="banner smp"><div class="grow">No lessons imported yet. Your ManageBac calendar feed fills this in automatically.</div><a class="btn sm pri" href="#connect">Import calendar</a></div>`}
+  <div class="card" style="padding:0"><div class="scroll"><div class="tt" style="grid-template-columns:46px repeat(${nd},minmax(0,1fr))"><div class="dh"></div>${heads}<div class="ad" style="border-left:0"></div>${ads}<div class="hrs" style="height:${total}px">${hrs}</div>${cols}</div></div></div>
+  <div class="row small muted" style="margin:10px 2px;gap:14px"><span>Solid blocks: lessons and events from ManageBac</span><span>Dashed: planned study sessions</span><span>Red: assessments and exams</span></div>
+  <div class="card" style="margin-top:16px"><div class="hd"><h2>Add a personal activity or study session</h2></div><form class="f" data-form="addEvent"><div class="fld wide"><label for="ev1">Title</label><input id="ev1" name="title" type="text" required placeholder="Football training, Maths revision…"></div><div class="fld"><label for="ev2">Date</label><input id="ev2" name="date" type="date" value="${dKey(NOW)}" required></div><div class="fld"><label for="ev3">Start</label><input id="ev3" name="start" type="time" value="16:30" required></div><div class="fld"><label for="ev4">End</label><input id="ev4" name="end" type="time" value="17:30" required></div><button class="btn pri">${icon('plus')}Add</button></form></div></div>`;
+}
+
+function pageTasks() {
+  const all = S.tasks.filter(t => dueDate(t)), isOver = t => !t.done && dueDate(t) < NOW;
+  const tabs = { upcoming: all.filter(t => !t.done && !isOver(t)), overdue: all.filter(isOver), done: all.filter(t => t.done), all };
+  const list = tabs[U.taskTab].sort((a, b) => U.taskTab === 'done' ? dueDate(b) - dueDate(a) : dueDate(a) - dueDate(b));
+  let body;
+  if (!list.length) body = empty(U.taskTab === 'overdue' ? 'Nothing overdue' : U.taskTab === 'done' ? 'Nothing completed yet' : 'No tasks here', S.tasks.length ? '' : 'Import your ManageBac calendar or add a personal task below.');
+  else if (U.taskGroup === 'subject') body = S.subjects.map(s => { const x = list.filter(t => t.subject === s.id); return x.length ? `<div class="lbl" style="margin:14px 0 6px"><span class="sdot" style="background:${s.color}"></span> ${esc(s.name)}</div><div class="list">${x.map(taskRow).join('')}</div>` : ''; }).join('');
+  else { const g = {}; list.forEach(t => { const k = rel(dueDate(t)); (g[k] = g[k] || []).push(t); }); body = Object.entries(g).map(([k, x]) => `<div class="lbl" style="margin:14px 0 6px">${esc(k)}</div><div class="list">${x.map(taskRow).join('')}</div>`).join(''); }
+  const tab = (k, l) => `<button class="tab ${U.taskTab === k ? 'on' : ''}" data-act="taskTab" data-k="${k}">${l}<span class="n">${tabs[k].length}</span></button>`;
+  return `<div class="page">${head('Tasks and deadlines', 'Imported from ManageBac, plus your own')}${sampleBanner()}
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="tabs" style="margin:0">${tab('upcoming', 'Upcoming')}${tab('overdue', 'Overdue')}${tab('done', 'Completed')}${tab('all', 'All')}</div><div class="tabs" style="margin:0"><button class="tab ${U.taskGroup === 'due' ? 'on' : ''}" data-act="taskGroup" data-k="due">By due date</button><button class="tab ${U.taskGroup === 'subject' ? 'on' : ''}" data-act="taskGroup" data-k="subject">By subject</button></div></div>${body}<p class="small muted" style="margin-bottom:0">ManageBac's calendar feed does not say whether you have handed work in, so ticking a task is stored here only and survives re-syncs.</p></div>
+  <div class="card" style="margin-top:16px"><div class="hd"><h2>Add a personal task or homework</h2></div><form class="f" data-form="addTask"><div class="fld wide"><label for="tk1">What needs doing</label><input id="tk1" name="title" type="text" required placeholder="Finish chemistry worksheet"></div><div class="fld"><label for="tk2">Subject</label><select id="tk2" name="subject">${subjOptions('general')}</select></div><div class="fld"><label for="tk3">Type</label><select id="tk3" name="kind"><option value="homework">Homework</option><option value="assignment">Assignment</option><option value="assessment">Test</option><option value="exam">Exam</option><option value="personal">Personal</option></select></div><div class="fld"><label for="tk4">Due date</label><input id="tk4" name="due" type="date" value="${dKey(addDays(NOW, 1))}" required></div><div class="fld"><label for="tk5">Time (optional)</label><input id="tk5" name="time" type="time"></div><button class="btn pri">${icon('plus')}Add task</button></form></div></div>`;
+}
+
+function pageSubjects() {
+  const cards = S.subjects.filter(s => s.id !== 'general').map(s => {
+    const st = subjectStats(S, s.id), nx = S.tasks.filter(t => t.subject === s.id && !t.done && dueDate(t) >= NOW).sort((a, b) => dueDate(a) - dueDate(b))[0];
+    return `<a class="card" href="#subject-${esc(s.id)}" style="text-decoration:none;color:inherit;border-top:4px solid ${s.color}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><h2>${esc(s.name)}</h2><div class="small muted">${esc([s.teacher, s.room].filter(Boolean).join(' · ') || 'Teacher and room appear once imported')}</div></div><div class="lv">${st.level ? st.level : '–'}<small>/7</small></div></div><div class="small" style="margin-top:12px">${nx ? `Next: <b>${esc(nx.title)}</b> · ${esc(dueLabel(nx))}` : 'Nothing due'}</div>${smpTag(s) ? `<div style="margin-top:8px">${smpTag(s)}</div>` : ''}</a>`;
+  }).join('');
+  return `<div class="page">${head('Subjects')}${sampleBanner()}${cards ? `<div class="grid">${S.subjects.filter(s => s.id !== 'general').map((s, i) => `<div class="c4">${cards.split('</a>')[i] + '</a>'}</div>`).join('')}</div>` : empty('No subjects yet', 'They are created from your ManageBac calendar.')}
+  <div class="card" style="margin-top:16px"><div class="hd"><h2>Add a subject manually</h2></div><form class="f" data-form="addSubject"><div class="fld"><label for="sj1">Name</label><input id="sj1" name="name" type="text" required placeholder="Music"></div><div class="fld"><label for="sj2">Teacher</label><input id="sj2" name="teacher" type="text"></div><div class="fld"><label for="sj3">Room</label><input id="sj3" name="room" type="text"></div><button class="btn pri">${icon('plus')}Add</button></form></div></div>`;
+}
+function pageSubject(id) {
+  const s = S.subjects.find(x => x.id === id); if (!s) return `<div class="page">${head('Subject not found')}${empty('That subject no longer exists', '')}<p><a href="#subjects">Back to subjects</a></p></div>`;
+  const st = subjectStats(S, id), tasks = S.tasks.filter(t => t.subject === id && dueDate(t)).sort((a, b) => dueDate(a) - dueDate(b));
+  const up = tasks.filter(t => !t.done), grades = S.grades.filter(g => g.subject === id).sort((a, b) => b.date.localeCompare(a.date));
+  const next = S.events.filter(e => e.subject === id && e.type === 'lesson' && parseL(e.start) > NOW).sort(byStart)[0];
+  const mats = S.materials.filter(m => m.subject === id);
+  return `<div class="page">${head(s.name, [s.teacher, s.room].filter(Boolean).join(' · ') || '', `<a class="btn sm" href="#subjects">‹ All subjects</a>`)}${sampleBanner()}
+  <div class="grid"><div class="card c4" style="border-top:4px solid ${s.color}"><div class="lbl">Estimated level</div><div class="lv" style="font-size:44px;margin:6px 0">${st.level || '–'}<small>/7</small></div><div class="small muted">${st.level ? 'From your criterion scores. Your school’s official boundaries may differ.' : 'No grades yet.'}</div>
+   <form class="f" data-form="setTarget" data-id="${esc(id)}" style="margin-top:14px"><div class="fld"><label for="tg">Target level</label><select id="tg" name="target" data-change="target"><option value="0">No target</option>${[1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}" ${s.target === n ? 'selected' : ''}>Level ${n}</option>`).join('')}</select></div></form>
+   ${s.target && st.level ? `<p class="small" style="margin:10px 0 0">${st.level >= s.target ? 'You are at or above your target.' : `${s.target - st.level} level${s.target - st.level > 1 ? 's' : ''} below your target.`}</p>` : ''}
+   ${next ? `<p class="small muted" style="margin:10px 0 0">Next lesson: ${esc(rel(parseL(next.start)))} ${fmtT(parseL(next.start))}</p>` : ''}
+   <div class="row" style="margin-top:14px"><button class="btn pri sm" data-act="studySubject" data-id="${esc(id)}">${icon('spark')}Study this subject</button></div></div>
+  <div class="card c8"><div class="hd"><h2>Criteria</h2><span class="lbl">Mean of scores out of 8</span></div>${critBars(id) || empty('No criterion scores yet', 'Import grades from ManageBac or add one on the Grades page.')}
+   ${st.weakest ? `<p class="small" style="margin-bottom:0"><b>Focus:</b> Criterion ${st.weakest} (${esc(critName(s.name, st.weakest))}) is your lowest.</p>` : ''}</div>
+  <div class="card c8"><div class="hd"><h2>Progress</h2></div>${lineChart([{ name: s.name, color: s.color, pts: st.trend }])}</div>
+  <div class="card c4"><div class="hd"><h2>Revision material</h2></div>${mats.length ? mats.map(m => `<div class="li"><div class="grow"><div class="t">${esc(m.name)}</div><div class="m">${(m.chars / 1000).toFixed(1)}k characters</div></div></div>`).join('') : empty('No uploads yet', 'Add notes or slides on the Study assistant page.')}</div>
+  <div class="card c6"><div class="hd"><h2>Work due</h2></div>${up.length ? `<div class="list">${up.slice(0, 8).map(taskRow).join('')}</div>` : empty('Nothing outstanding')}</div>
+  <div class="card c6"><div class="hd"><h2>Grade history</h2></div>${grades.length ? `<div class="list">${grades.slice(0, 10).map(g => `<div class="li"><div class="grow"><div class="t">${esc(g.title)}</div><div class="m">${esc(g.date)}${g.crit ? ' · Criterion ' + g.crit : ''}</div></div><div class="lv">${g.score}<small>/${g.max}</small></div>${smpTag(g)}</div>`).join('')}</div>` : empty('No grades yet')}</div></div></div>`;
+}
+
+function pageGrades() {
+  const subs = S.subjects.filter(s => s.id !== 'general' && S.grades.some(g => g.subject === s.id));
+  const rows = subs.map(s => ({ s, st: subjectStats(S, s.id) }));
+  const flags = [];
+  rows.forEach(({ s, st }) => {
+    if (s.target && st.level && st.level < s.target) flags.push([s, `Level ${st.level} is below your target of ${s.target}.`]);
+    if (st.weakest && st.crit[st.weakest].mean < 5) flags.push([s, `Criterion ${st.weakest} (${critName(s.name, st.weakest)}) averages ${st.crit[st.weakest].mean.toFixed(1)}/8.`]);
+    if (st.trend.length >= 3) { const last = st.trend[st.trend.length - 1].pct, avg = st.trend.slice(0, -1).reduce((a, p) => a + p.pct, 0) / (st.trend.length - 1); if (last < avg - 10) flags.push([s, `Your latest result (${last.toFixed(0)}%) is well below your earlier average (${avg.toFixed(0)}%).`]); }
+  });
+  const sel = U.gradeSub, series = (sel ? rows.filter(r => r.s.id === sel) : rows).map(r => ({ name: r.s.name, color: r.s.color, pts: r.st.trend }));
+  const tbl = rows.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Subject</th><th>Level</th><th>Target</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Average</th><th>Results</th></tr></thead><tbody>${rows.map(({ s, st }) => `<tr><td><a href="#subject-${esc(s.id)}" style="color:inherit;text-decoration:none"><span class="sdot" style="background:${s.color}"></span> <b>${esc(s.name)}</b></a> ${smpTag(s)}</td><td class="lv">${st.level || '–'}</td><td>${s.target || '–'}</td>${['A', 'B', 'C', 'D'].map(c => `<td>${st.crit[c] ? st.crit[c].mean.toFixed(1) : '–'}</td>`).join('')}<td>${st.count > 1 && st.avgPct != null ? st.avgPct.toFixed(0) + '%' : '–'}</td><td>${st.count}</td></tr>`).join('')}</tbody></table></div>` : empty('No grades yet', 'Paste your results from ManageBac on the ManageBac page, or add one below.');
+  return `<div class="page">${head('Grades and progress', 'Criterion scores out of 8 · levels estimated from them')}${sampleBanner()}
+  <div class="grid"><div class="card c12"><div class="hd"><h2>By subject</h2><a class="btn sm" href="#connect">Import grades</a></div>${tbl}</div>
+  <div class="card c8"><div class="hd"><h2>Grade history</h2><select aria-label="Subject" data-change="gradeSub" style="width:auto">${'<option value="">All subjects</option>' + rows.map(r => `<option value="${esc(r.s.id)}" ${sel === r.s.id ? 'selected' : ''}>${esc(r.s.name)}</option>`).join('')}</select></div>${lineChart(series)}<div class="row small muted" style="margin-top:6px">${series.map(s => `<span><span class="sdot" style="background:${s.color}"></span> ${esc(s.name)}</span>`).join('')}</div></div>
+  <div class="card c4"><div class="hd"><h2>Needs improvement</h2></div>${flags.length ? flags.slice(0, 6).map(([s, t]) => `<div class="li"><span class="bar" style="background:${s.color}"></span><div class="grow"><div class="t">${esc(s.name)}</div><div class="m" style="display:block">${esc(t)}</div></div></div>`).join('') : empty(rows.length ? 'Nothing flagged' : 'No data yet', rows.length ? 'Every subject is on target and steady.' : '')}</div>
+  <div class="card c12"><div class="hd"><h2>Add a grade</h2></div><form class="f" data-form="addGrade"><div class="fld"><label for="gr1">Subject</label><select id="gr1" name="subject">${subjOptions('', false)}</select></div><div class="fld"><label for="gr2">Assessment</label><input id="gr2" name="title" type="text" required placeholder="Unit 5 test"></div><div class="fld"><label for="gr3">Criterion</label><select id="gr3" name="crit"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div class="fld"><label for="gr4">Score (0–8)</label><input id="gr4" name="score" type="number" min="0" max="8" step="0.5" required></div><div class="fld"><label for="gr5">Date</label><input id="gr5" name="date" type="date" value="${dKey(NOW)}"></div><button class="btn pri">${icon('plus')}Add</button></form></div></div></div>`;
+}
+
+function pagePlanner() {
+  const plan = buildPlan(S, NOW, 21), days = {}; plan.forEach(p => (days[p.date] = days[p.date] || []).push(p));
+  const goal = S.settings.goalMin;
+  const open = S.tasks.filter(t => !t.done && dueDate(t) && dueDate(t) >= NOW);
+  const need = S.subjects.filter(s => s.id !== 'general').map(s => { const st = subjectStats(S, s.id), up = open.filter(t => t.subject === s.id && (t.kind === 'exam' || t.kind === 'assessment')).length; let sc = up * 1.2 + (st.level ? (7 - st.level) * .35 : .5) + (s.target && st.level ? Math.max(0, s.target - st.level) : 0); const why = []; if (up) why.push(`${up} assessment${up > 1 ? 's' : ''} ahead`); if (s.target && st.level && st.level < s.target) why.push(`${s.target - st.level} below target`); if (st.weakest && st.crit[st.weakest].mean < 5) why.push(`weak on criterion ${st.weakest}`); return { s, sc, why }; }).filter(x => x.why.length).sort((a, b) => b.sc - a.sc).slice(0, 4);
+  const prog = open.filter(t => plan.some(p => p.taskId === t.id)).slice(0, 8).map(t => { const ps = plan.filter(p => p.taskId === t.id), d = ps.filter(p => S.plan.done[p.id]).length; return { t, d, n: ps.length }; });
+  return `<div class="page">${head('Revision planner', 'Built from your timetable, deadlines, exams and grades. It rebuilds itself whenever they change.')}${sampleBanner()}
+  <div class="grid"><div class="card c8"><div class="hd"><h2>Next 3 weeks</h2><span class="lbl">${plan.filter(p => S.plan.done[p.id]).length} of ${plan.length} sessions done</span></div>
+   ${Object.keys(days).length ? Object.entries(days).map(([k, ps]) => { const d = parseL(k), tot = ps.reduce((a, p) => a + p.mins, 0); return `<div class="lbl" style="margin:14px 0 4px">${esc(rel(d))} · ${tot} min${tot > goal * 1.5 ? ' (heavy day)' : ''}</div><div class="list">${ps.map(p => { const sb = subj(p.subject); return `<div class="li ${S.plan.done[p.id] ? 'done' : ''}"><button class="chk ${S.plan.done[p.id] ? 'on' : ''}" data-act="toggleSession" data-id="${esc(p.id)}" aria-label="Mark session done">${S.plan.done[p.id] ? icon('check') : ''}</button><span class="time">${p.start}–${fmtT(new Date(parseL(p.date + 'T' + p.start).getTime() + p.mins * 6e4))}</span><span class="bar" style="background:${sb.color}"></span><div class="grow"><div class="t">${esc(sb.name)}: ${esc(p.step)}</div><div class="m">For ${esc(p.title)} · session ${p.n} of ${p.of}</div></div><span class="tag ${p.priority === 'high' ? 'bad' : p.priority === 'medium' ? 'smp' : ''}">${p.priority}</span>${smpTag(S.tasks.find(t => t.id === p.taskId) || {})}</div>`; }).join('')}</div>`; }).join('') : empty('Nothing to plan', 'Add tasks or import your calendar and sessions appear here.')}</div>
+  <div class="stack c4" style="grid-column:span 4"><div class="card"><div class="hd"><h2>Needs extra revision</h2></div>${need.length ? need.map(n => `<div class="li"><span class="bar" style="background:${n.s.color}"></span><div class="grow"><div class="t">${esc(n.s.name)}</div><div class="m" style="display:block">${esc(n.why.join(' · '))}</div></div><button class="btn sm" data-act="studySubject" data-id="${esc(n.s.id)}">Study</button></div>`).join('') : empty('No pressure points', 'Add grades and targets to see where to focus.')}</div>
+  <div class="card"><div class="hd"><h2>Progress by task</h2></div>${prog.length ? prog.map(p => `<div style="margin:10px 0"><div class="row small" style="justify-content:space-between"><span>${esc(p.t.title)}</span><span style="font-family:var(--f-mono)">${p.d}/${p.n}</span></div><div class="meter"><i style="width:${p.n ? p.d / p.n * 100 : 0}%;background:${subj(p.t.subject).color}"></i></div></div>`).join('') : empty('No sessions yet')}</div>
+  <div class="card"><div class="hd"><h2>Planner settings</h2></div><form class="f" data-form="plannerSettings"><div class="fld"><label for="ps1">Daily goal (min)</label><input id="ps1" name="goal" type="number" min="15" max="360" step="15" value="${S.settings.goalMin}"></div><div class="fld"><label for="ps2">Session (min)</label><input id="ps2" name="sess" type="number" min="15" max="120" step="5" value="${S.settings.sessionMin}"></div><button class="btn sm">Save</button></form><p class="small muted" style="margin-bottom:0">Weekdays 16:00–20:30, weekends 10:00–17:00, around your own activities.</p></div></div></div></div>`;
+}
+
+function pageAlerts() {
+  const ns = [...S.notifs].sort((a, b) => ({ bad: 0, warn: 1, info: 2 }[a.level] - { bad: 0, warn: 1, info: 2 }[b.level]) || b.ts.localeCompare(a.ts));
+  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  return `<div class="page">${head('Notifications', `${unread()} unread`, `<button class="btn sm" data-act="readAll">Mark all read</button>`)}${sampleBanner()}
+  <div class="card">${ns.length ? `<div class="list">${ns.map(n => `<div class="li" style="${n.read ? 'opacity:.6' : ''}"><span class="dot ${n.level === 'bad' ? 'bad' : n.level === 'warn' ? 'warn' : ''}"></span><div class="grow"><div class="t">${esc(n.title)}</div><div class="m">${esc(n.body)} · ${esc(ago(n.ts))}</div></div>${n.read ? '' : `<button class="btn sm" data-act="readOne" data-id="${esc(n.id)}">Mark read</button>`}</div>`).join('')}</div>` : empty('All clear', 'Reminders appear 5 days before exams, 2 days before work is due, and 24 hours before a deadline. Missed deadlines are flagged too.')}</div>
+  <div class="card" style="margin-top:16px"><div class="hd"><h2>Alerts outside this page</h2></div><p class="small muted" style="margin-top:0">Reminders are checked every minute while this page is open. Your browser can also show system alerts, if this view allows it.</p><div class="row"><button class="btn sm" data-act="enableNotifs">${S.settings.browserNotifs ? 'Browser alerts: on (turn off)' : 'Turn on browser alerts'}</button><span class="small muted">${perm === 'denied' ? 'Blocked by your browser or this view.' : perm === 'unsupported' ? 'Not available in this view.' : ''}</span></div></div></div>`;
+}
+
+function pageConnect() {
+  const ls = S.settings.lastSync, feed = (() => { try { return localStorage.getItem(LS_FEED) || ''; } catch (e) { return ''; } })();
+  const p = U.pending;
+  let pend = '';
+  if (p) {
+    const a = p.analysis;
+    pend = `<div class="card" style="margin-top:16px;border-color:var(--accent)"><div class="hd"><h2>Ready to import ${esc(p.name)}</h2><button class="btn ghost sm" data-act="cancelImport">Cancel</button></div>
+    <div class="row" style="gap:18px;margin-bottom:12px"><span><b>${a.counts.lesson}</b> lessons</span><span><b>${a.counts.task}</b> deadlines and assessments</span><span><b>${a.counts.event}</b> events</span><span class="muted small">${a.range ? esc(a.range[0] + ' to ' + a.range[1]) : ''}</span></div>
+    ${Object.keys(a.subjects).length ? `<div class="lbl" style="margin-bottom:6px">Subjects found (rename to merge)</div><form id="submap" class="f" data-form="noop">${Object.keys(a.subjects).map((k, i) => `<div class="fld"><label for="sm${i}">${esc(a.subjects[k])} items</label><input id="sm${i}" type="text" data-raw="${esc(k)}" value="${esc(k)}"></div>`).join('')}</form>` : '<p class="muted small">No subject names were detected in the event titles. Items go under General unless a title mentions a subject you already have.</p>'}
+    <div class="row" style="margin-top:12px"><span class="small">Items without times in the feed count as</span><select id="allday" data-change="allday" style="width:auto"><option value="task" ${p.opts.allDayAs === 'task' ? 'selected' : ''}>deadlines</option><option value="event" ${p.opts.allDayAs === 'event' ? 'selected' : ''}>school events</option></select></div>
+    ${a.skipped ? `<p class="small muted">${a.skipped} entries had no usable date and were skipped.</p>` : ''}
+    ${S.sampleActive ? '<p class="small" style="color:var(--warn)">Importing replaces the sample data.</p>' : ''}
+    <button class="btn pri" data-act="confirmImport" style="margin-top:8px">${icon('check')}Import into Homeroom</button></div>`;
+  }
+  const log = (S.settings.syncLog || []).slice(0, 5);
+  return `<div class="page">${head('Connect ManageBac', 'Bring your school data in and keep it current')}${sampleBanner()}
+  <div class="grid">${U.live ? `<div class="card c12" style="border-color:var(--butter)"><div class="hd"><h2>Live sync</h2><span class="tag acc">This website</span></div><p class="small muted" style="margin-top:0">Pulls your deadlines straight from ManageBac through this site's server. Your calendar link stays on the server and never reaches your browser.</p><form class="f" data-form="saveKey"><div class="fld"><label for="akey">Access key</label><input id="akey" name="key" type="password" autocomplete="off" value="${esc(getKey())}" placeholder="The ACCESS_KEY you set in Vercel"></div><button class="btn sm">Save key</button><button type="button" class="btn pri sm" data-act="liveSync">${icon('refresh')}${U.syncing ? 'Syncing…' : 'Sync deadlines now'}</button></form>${U.liveMsg ? `<p class="small" style="margin-bottom:0;${U.liveMsg.startsWith('ok:') ? '' : 'color:var(--bad)'}">${esc(U.liveMsg.replace(/^ok:/, ''))}</p>` : ''}</div>` : ''}<div class="card c12"><div class="hd"><h2>Connection status</h2></div>
+   ${ls ? `<div class="row" style="gap:20px"><span class="chip"><span class="dot good"></span>Connected via <b>${esc(ls.source)}</b></span><span class="small">Last successful sync: <b>${esc(new Date(ls.ts).toLocaleString())}</b> (${esc(ago(ls.ts))}) · ${ls.added} added, ${ls.updated} updated, ${ls.removed} removed</span></div>` : `<div class="row"><span class="chip"><span class="dot warn"></span><b>Not connected yet</b></span><span class="small muted">The data on screen is sample data until you import.</span></div>`}
+   ${log.length > 1 ? `<details style="margin-top:10px"><summary class="small">Sync history</summary>${log.map(l => `<div class="small muted">${esc(new Date(l.ts).toLocaleString())} · ${esc(l.source)} · +${l.added} ~${l.updated} −${l.removed}</div>`).join('')}</details>` : ''}</div>
+  <div class="card c7"><div class="hd"><h2>1 · Timetable, homework, deadlines and events</h2><span class="tag mb">ManageBac calendar</span></div>
+   <ol class="steps"><li><div>In ManageBac open <b>My Workspace → Daily Calendar → View All → Subscribe to Calendar</b> (in the mobile app: calendar, ⋮ menu, Subscribe to Calendar).</div></li><li><div>Copy the link. It starts with <code>webcal://</code>. Change that to <code>https://</code>, open it in a new tab and your browser downloads a <code>.ics</code> file.</div></li><li><div>Drop that file below, or paste its contents. Repeat whenever you want to refresh. Homeroom adds new items, updates changed ones and removes ones deleted on ManageBac.</div></li></ol>
+   <div class="drop" id="drop" style="margin-top:14px"><div style="margin-bottom:8px">Drag your <b>.ics</b> file here</div><label class="btn sm pri" for="icsfile">Choose file</label><input id="icsfile" type="file" accept=".ics,text/calendar,text/plain" hidden></div>
+   <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Or paste calendar text</summary><textarea id="icspaste" data-bind="pendingText" placeholder="BEGIN:VCALENDAR…" style="margin-top:8px">${esc(U.pendingText)}</textarea><button class="btn sm" data-act="parsePaste" style="margin-top:8px">Read pasted text</button></details>
+   <form class="f" data-form="saveFeed" style="margin-top:14px"><div class="fld wide"><label for="feed">Your calendar link (kept only in this browser, never sent anywhere)</label><input id="feed" name="feed" type="text" value="${esc(feed)}" placeholder="webcal://…"></div><button class="btn sm">Save link</button>${feed ? `<a class="btn sm pri" href="${esc(feed.replace(/^webcal:/i, 'https:'))}" target="_blank" rel="noopener">${icon('refresh')}Download latest .ics</a>` : ''}</form></div>
+  <div class="card c5"><div class="hd"><h2>2 · Grades</h2><span class="tag mb">ManageBac results</span></div>
+   <p class="small muted" style="margin-top:0">ManageBac’s calendar feed does not include grades. Open your <b>Results</b> or class <b>Gradebook</b> page, select the table, copy it, and paste it here. Columns it understands: Subject, Assessment, Date, Criterion, Score, Max (a header row is detected automatically). Scores like <code>6/8</code> work too.</p>
+   <textarea id="gradepaste" data-bind="gradeText" placeholder="Subject, Assessment, Date, Criterion, Score, Max&#10;Mathematics, Unit 3 test, 12/11/2026, A, 7, 8" style="min-height:130px">${esc(U.gradeText)}</textarea>
+   <div class="row" style="margin-top:8px"><button class="btn pri sm" data-act="importGrades">Import grades</button>${U.grading ? `<span class="small ${U.grading.startsWith('ok') ? '' : 'muted'}" style="${U.grading.startsWith('ok') ? '' : 'color:var(--bad)'}">${esc(U.grading.replace(/^ok:/, ''))}</span>` : ''}</div></div>
+  <div class="card c12"><div class="hd"><h2>About direct login</h2></div><div class="grid" style="gap:14px"><div class="c6"><b>Why there is no “Sign in to ManageBac” box</b><p class="small muted" style="margin:4px 0 0">ManageBac does not give students a login API. Its <a href="https://help.managebac.com/hc/en-us/articles/360018226931" target="_blank" rel="noopener">Public API</a> is switched on by a school administrator, which issues tokens to approved integrations. Asking for your password here would be unsafe, and a page like this cannot reach other websites anyway. So Homeroom never asks for your ManageBac username or password.</p></div><div class="c6"><b>What would make it fully automatic</b><p class="small muted" style="margin:4px 0 0">Ask your school’s ManageBac administrator whether they can issue a read-only API token for your account. Using one needs a small backend to hold the token. Until then, re-importing the calendar link keeps everything in step, and Homeroom flags it when your last sync gets old.</p></div></div></div></div>${pend}</div>`;
+}
+
+function pageProfile() {
+  const st = S.settings;
+  return `<div class="page">${head('Settings')}
+  <div class="grid"><div class="card c6"><div class="hd"><h2>Profile</h2></div><form class="f" data-form="profile"><div class="fld"><label for="pf1">First name</label><input id="pf1" name="name" type="text" value="${esc(st.name)}"></div><div class="fld"><label for="pf2">MYP year</label><select id="pf2" name="year">${[1, 2, 3, 4, 5].map(n => `<option ${st.mypYear === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div class="fld"><label for="pf3">Theme</label><select id="pf3" name="theme"><option value="system" ${st.theme === 'system' ? 'selected' : ''}>Match my device</option><option value="light" ${st.theme === 'light' ? 'selected' : ''}>Light</option><option value="dark" ${st.theme === 'dark' ? 'selected' : ''}>Dark</option></select></div><button class="btn pri">Save</button></form></div>
+  <div class="card c6"><div class="hd"><h2>Your data</h2></div><p class="small muted" style="margin-top:0">${U.remote === 'ready' ? 'Your data is saved to your Claude account and also kept on this device.' : 'Your data is kept in this browser. Open the page signed in to Claude to save it to your account.'} Your ManageBac password is never requested or stored.</p><div class="row">${S.sampleActive ? '<button class="btn sm" data-act="removeSample">Remove sample data</button>' : ''}${U.confirmReset ? '<button class="btn sm danger" data-act="resetAll">Yes, erase everything</button><button class="btn sm" data-act="cancelReset">Cancel</button>' : '<button class="btn sm danger" data-act="askReset">Erase all my data</button>'}</div></div></div></div>`;
+}
+/* ===== STUDY ASSISTANT ===== */
+const AI_TOOLS = {
+  notes: ['Study notes', 'Clear notes on a topic', 'Topic or unit'],
+  summary: ['Summarise', 'Boil a file or worksheet down', 'What to focus on (optional)'],
+  cards: ['Flashcards', 'A deck you can flip through', 'Topic or unit'],
+  practice: ['Practice questions', 'With answers hidden', 'Topic or unit'],
+  mock: ['Mock exam', 'Timed paper and mark scheme', 'Unit or exam name'],
+  explain: ['Explain a concept', 'At your level, with examples', 'Concept you find hard'],
+  guide: ['Revision guide', 'Checklist and plan', 'Exam or unit'],
+  focus: ['What to revise', 'Based on your grades', '']
+};
+function studentContext(sid) {
+  const sb = S.subjects.find(s => s.id === sid), L = [`The student is in MYP year ${S.settings.mypYear}.`];
+  if (sb && sb.id !== 'general') {
+    L.push(`Subject: ${sb.name}.`);
+    const st = subjectStats(S, sid);
+    if (st.level) L.push(`Estimated current level: ${st.level}/7${sb.target ? ` (target ${sb.target})` : ''}.`);
+    const cs = Object.keys(st.crit).map(c => `Criterion ${c} ${critName(sb.name, c)}: average ${st.crit[c].mean.toFixed(1)}/8`); if (cs.length) L.push('Criterion results: ' + cs.join('; ') + '.');
+    const up = S.tasks.filter(t => t.subject === sid && !t.done && dueDate(t) >= NOW).sort((a, b) => dueDate(a) - dueDate(b)).slice(0, 5).map(t => `${t.title} (${KIND[t.kind]}, ${t.due.slice(0, 10)})`); if (up.length) L.push('Upcoming: ' + up.join('; ') + '.');
+    const crit = MYP_CRIT.find(x => x[0].test(sb.name)); if (crit) L.push('MYP criteria for this subject: ' + crit[1].map((n, i) => 'ABCD'[i] + ' ' + n).join(', ') + '.');
+  } else L.push('No specific subject selected.');
+  return L.join(' ');
+}
+function selectedMats() { const ids = U.aiMats || S.materials.filter(m => !U.aiSub || m.subject === U.aiSub).map(m => m.id); return S.materials.filter(m => ids.includes(m.id)); }
+function buildPrompt(tool, topic) {
+  const mats = selectedMats(); let mat = ''; let used = 0;
+  for (const m of mats) { const room = 60000 - used; if (room <= 0) break; const t = m.text.slice(0, room); used += t.length; mat += `\n<material name="${m.name}">\n${t}\n</material>`; }
+  const pre = `You are a patient study assistant for an IB MYP student. Write clearly at that level in British English, using Markdown: short headings, bullet lists, **bold** key terms. Do not use tables. ${studentContext(U.aiSub)}\n` +
+    (mat ? `Base your answer on the supplied material and say when something goes beyond it.${mat}\n` : 'No school material was supplied, so use standard MYP-appropriate knowledge and say that the student should check it against their class notes.\n');
+  const t = topic ? `Topic: ${topic}\n` : '';
+  const T = {
+    notes: `${t}Write comprehensive but easy-to-understand study notes: key ideas first, then definitions, worked examples, common mistakes, and a 5-question self-check at the end.`,
+    summary: `${t}Summarise the supplied material: a 3-sentence overview, the key points as bullets, important terms with one-line definitions, and what is most likely to be assessed.`,
+    cards: `${t}Create 15 to 20 flashcards. Reply with only a JSON array of objects like {"q":"question or term","a":"short answer"}. Keep answers under 30 words.`,
+    practice: `${t}Write 10 practice questions that rise in difficulty, mixing recall, application and one extended response, labelled with the MYP criterion each practises. Put a heading "## Answers" after the questions with full worked answers.`,
+    mock: `${t}Create a realistic mock exam of about 40 marks with sections, a suggested time, and marks for each question. End with a heading "## Mark scheme" containing the answers and how marks are awarded.`,
+    explain: `${t}Explain this concept step by step as if to a student who is stuck: an everyday analogy, a worked example, a second example for practice with the answer in a short hint, and the usual misunderstandings.`,
+    guide: `${t}Create an exam revision guide: a checklist of topics ordered by importance, for each the key facts to know and a quick self-test, then a suggested 5-day revision schedule.`,
+    focus: `Using only the student information above, name the 3 to 5 most important things to revise now and why. Refer to specific criteria, upcoming assessments and target gaps. Give one concrete action for each. If there is little data, say what the student should add first.`
+  };
+  return pre + '\n' + T[tool];
+}
+function renderMD(src) {
+  const parts = src.split(/\n(?=#{1,3}\s*(?:answers?|answer key|mark scheme)\b)/i);
+  const one = s => {
+    const lines = esc(s).split('\n'); let out = '', list = '';
+    const close = () => { if (list) { out += `</${list}>`; list = ''; } };
+    const inl = x => x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    for (const raw of lines) {
+      const l = raw.trimEnd(); let m;
+      if (!l.trim()) { close(); continue; }
+      if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { close(); out += `<h${Math.min(4, m[1].length + 1)}>${inl(m[2])}</h${Math.min(4, m[1].length + 1)}>`; }
+      else if (/^---+$/.test(l.trim())) { close(); out += '<hr>'; }
+      else if ((m = /^\s*[-*•]\s+(.*)$/.exec(l))) { if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; } out += `<li>${inl(m[1])}</li>`; }
+      else if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(l))) { if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; } out += `<li>${inl(m[1])}</li>`; }
+      else { close(); out += `<p>${inl(l)}</p>`; }
+    }
+    close(); return out;
+  };
+  if (parts.length > 1) return one(parts[0]) + `<details><summary>Show answers</summary>${one(parts.slice(1).join('\n'))}</details>`;
+  return one(src);
+}
+const AI_ERR = { not_granted: 'Claude access was declined for this page. Allow it to use the study assistant.', sampling_disabled: 'Claude is not available for your account here.', rate_limited: 'Too many requests, or your usage limit is reached. Try again in a little while.', session_expired: 'Please sign in to Claude again.', prompt_too_large: 'The selected material is too long. Deselect some files and try again.', refused: 'Claude declined that request. Try rephrasing it.', empty_completion: 'Nothing came back. Try again with a more specific topic.', invalid_json: 'The flashcards came back in an unexpected format. Try again.', upstream_error: 'The connection was interrupted. Try again.', cancelled: '' };
+async function runAI() {
+  if (U.aiBusy) return; const tool = U.aiTool, topic = (U.aiTopic || '').trim();
+  if (tool !== 'focus' && tool !== 'summary' && !topic && !selectedMats().length) { toast('Enter a topic or pick some material first.'); return; }
+  if (tool === 'summary' && !selectedMats().length) { toast('Upload or paste some material to summarise first.'); return; }
+  let sample = null; try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { }
+  if (!sample) { U.aiOut = ''; U.aiErr = 'The AI study assistant only works when Homeroom is opened inside Claude. It is not available on this website.'; render(); return; }
+  U.aiBusy = true; U.aiErr = ''; U.aiOut = ''; U.aiLast = { tool, topic, sub: U.aiSub }; ctl = new AbortController(); render();
+  const prompt = buildPrompt(tool, topic);
+  try {
+    if (tool === 'cards') {
+      const cards = await sample.json(prompt, { signal: ctl.signal, cache: false });
+      const arr = (Array.isArray(cards) ? cards : (cards && cards.cards) || []).filter(c => c && c.q && c.a).slice(0, 40);
+      if (!arr.length) throw { code: 'invalid_json' };
+      const deck = { id: 'd' + uid8(), title: topic || (subj(U.aiSub).name + ' deck'), subject: U.aiSub, created: NOW.toISOString(), cards: arr.map(c => ({ q: String(c.q), a: String(c.a), box: 0 })) };
+      S.decks.unshift(deck); touch(); U.deckRun = { id: deck.id, pos: 0, flip: false, queue: deck.cards.map((_, i) => i) };
+      U.aiOut = `Saved a deck of ${deck.cards.length} flashcards. Study it below.`;
+    } else {
+      const r = await sample(prompt, { signal: ctl.signal, cache: false, onText: ({ text }) => { U.aiOut = text; const el = $('#aiout'); if (el) el.innerHTML = renderMD(text); } });
+      U.aiOut = r.text; if (r.truncated) U.aiErr = 'The answer was cut short. Ask for less at a time.';
+    }
+  } catch (e) { if (e && e.text) U.aiOut = e.text; U.aiErr = AI_ERR[e && e.code] !== undefined ? AI_ERR[e.code] : 'Something went wrong. Try again.'; }
+  U.aiBusy = false; ctl = null; render();
+}
+function pageStudy() {
+  const tool = U.aiTool, mats = S.materials.filter(m => !U.aiSub || m.subject === U.aiSub), chosen = new Set(selectedMats().map(m => m.id));
+  const run = U.deckRun, deck = run && S.decks.find(d => d.id === run.id);
+  let deckHtml = '';
+  if (deck && run) {
+    const card = deck.cards[run.queue[run.pos]];
+    deckHtml = run.pos >= run.queue.length ? `<div class="empty"><b>Round complete</b>You went through ${run.queue.length} cards.</div><div class="row" style="margin-top:10px"><button class="btn pri sm" data-act="deckAgain" data-id="${esc(deck.id)}">Study the ones I missed</button><button class="btn sm" data-act="deckClose">Close</button></div>` :
+      `<div class="row small muted" style="justify-content:space-between;margin-bottom:8px"><span>${esc(deck.title)}</span><span>${run.pos + 1} / ${run.queue.length}</span></div><div class="fc ${run.flip ? 'flip' : ''}" data-act="flip" tabindex="0" role="button" aria-label="Flip card"><div><div class="face">${esc(card.q)}</div><div class="face back">${esc(card.a)}</div></div></div><div class="row" style="justify-content:center;margin-top:12px">${run.flip ? `<button class="btn sm danger" data-act="cardAns" data-k="0">Not yet</button><button class="btn sm pri" data-act="cardAns" data-k="1">Got it</button>` : '<button class="btn sm" data-act="flip">Show answer</button>'}<button class="btn sm ghost" data-act="deckClose">Close</button></div>`;
+  }
+  return `<div class="page">${head('Study assistant', 'Notes, flashcards, practice and mock exams from your own material')}${sampleBanner()}
+  <div class="grid"><div class="card c5"><div class="hd"><h2>What do you need?</h2></div>
+   <div class="tools">${Object.entries(AI_TOOLS).map(([k, v]) => `<button class="tool ${tool === k ? 'on' : ''}" data-act="aiTool" data-k="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div>
+   <div class="fld" style="margin-top:14px"><label for="aisub">Subject</label><select id="aisub" data-change="aiSub">${subjOptions(U.aiSub, true).replace('All subjects', 'No specific subject')}</select></div>
+   ${AI_TOOLS[tool][2] ? `<div class="fld" style="margin-top:10px"><label for="aitopic">${AI_TOOLS[tool][2]}</label><input id="aitopic" type="text" data-bind="aiTopic" value="${esc(U.aiTopic)}" placeholder="e.g. Quadratic equations, Cell division"></div>` : ''}
+   ${mats.length ? `<div class="fld" style="margin-top:10px"><label>Use my material</label>${mats.map(m => `<label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font:13px var(--f-body);color:var(--ink)"><input type="checkbox" data-change="mat" value="${esc(m.id)}" ${chosen.has(m.id) ? 'checked' : ''}> ${esc(m.name)}</label>`).join('')}</div>` : ''}
+   <div class="row" style="margin-top:14px">${U.aiBusy ? `<button class="btn" data-act="aiStop">Stop</button><span class="small muted">Thinking…</span>` : `<button class="btn pri" data-act="aiRun">${icon('spark')}Generate</button>`}</div>
+   <p class="small muted" style="margin-bottom:0">Runs on your own Claude usage. Your uploaded text is sent to Claude to answer; nothing is shared with anyone else.</p></div>
+  <div class="card c7" style="min-height:300px"><div class="hd"><h2>${U.aiLast ? esc(AI_TOOLS[U.aiLast.tool][0]) : 'Result'}</h2><div class="row">${U.aiOut && U.aiLast && U.aiLast.tool !== 'cards' ? `<button class="btn sm" data-act="aiCopy">${icon('copy')}Copy</button><button class="btn sm" data-act="aiSave">Save</button>` : ''}</div></div>
+   ${U.aiErr ? `<div class="banner smp">${esc(U.aiErr)}</div>` : ''}
+   <div id="aiout" class="md">${U.aiOut ? renderMD(U.aiOut) : (U.aiBusy ? '<p class="muted">Thinking…</p>' : '<p class="muted">Pick a tool, choose a subject, and press Generate. Add your slides or worksheets below so answers use your real content.</p>')}</div></div>
+  ${deck ? `<div class="card c12"><div class="hd"><h2>Flashcards</h2></div>${deckHtml}</div>` : ''}
+  <div class="card c7"><div class="hd"><h2>Your school material</h2><span class="lbl">PDF · PowerPoint · Word · text</span></div>
+   <div class="drop" id="matdrop"><div style="margin-bottom:8px">Drop files here or choose them</div><label class="btn sm pri" for="matfile">Choose files</label><input id="matfile" type="file" accept=".pdf,.pptx,.docx,.txt,.md,.csv" multiple hidden></div>
+   ${U.matBusy ? `<p class="small muted">${esc(U.matBusy)}</p>` : ''}${U.matErr ? `<p class="small" style="color:var(--bad)">${esc(U.matErr)}</p>` : ''}
+   <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Or paste text from a worksheet</summary><form class="f" data-form="addPasted" style="margin-top:8px"><div class="fld"><label for="mp1">Name</label><input id="mp1" name="name" type="text" required placeholder="Unit 4 worksheet"></div><div class="fld wide"><label for="mp2">Text</label><textarea id="mp2" name="text" required></textarea></div><button class="btn sm">Save material</button></form></details>
+   ${S.materials.length ? `<div class="list" style="margin-top:12px">${S.materials.map(m => `<div class="li"><div class="grow"><div class="t">${esc(m.name)}</div><div class="m">${esc(subj(m.subject).name)} · ${(m.chars / 1000).toFixed(1)}k characters${m.truncated ? ' · long, first part kept' : ''}</div></div><button class="btn ghost iconbtn" data-act="delMat" data-id="${esc(m.id)}" aria-label="Remove">${icon('x')}</button></div>`).join('')}</div>` : ''}</div>
+  <div class="card c5"><div class="hd"><h2>Saved</h2></div>${S.decks.length || S.notes.length ? `<div class="list">${S.decks.map(d => `<div class="li"><div class="grow"><div class="t">${esc(d.title)}</div><div class="m">${d.cards.length} flashcards · ${esc(subj(d.subject).name)}</div></div><button class="btn sm" data-act="openDeck" data-id="${esc(d.id)}">Study</button><button class="btn ghost iconbtn" data-act="delDeck" data-id="${esc(d.id)}" aria-label="Delete deck">${icon('x')}</button></div>`).join('')}${S.notes.map(n => `<div class="li"><div class="grow"><div class="t">${esc(n.title)}</div><div class="m">${esc(subj(n.subject).name)} · ${esc(n.date)}</div></div><button class="btn sm" data-act="openNote" data-id="${esc(n.id)}">Open</button><button class="btn ghost iconbtn" data-act="delNote" data-id="${esc(n.id)}" aria-label="Delete note">${icon('x')}</button></div>`).join('')}</div>` : empty('Nothing saved yet', 'Flashcard decks and notes you save appear here.')}</div></div></div>`;
+}
+
+/* ---------- file extraction ---------- */
+const libs = {};
+function loadScript(src) { return libs[src] || (libs[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load a helper library. Check your connection.')); document.head.appendChild(s); })); }
+const unXml = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+async function extractText(file) {
+  const n = file.name.toLowerCase();
+  if (/\.(txt|md|csv)$/.test(n)) return await file.text();
+  if (/\.(docx|pptx)$/.test(n)) {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+    const z = await JSZip.loadAsync(await file.arrayBuffer());
+    if (n.endsWith('.docx')) { const x = await z.file('word/document.xml').async('string'); return unXml(x.replace(/<\/w:p>/g, '\n').replace(/<w:tab\/>/g, '\t').replace(/<[^>]+>/g, '')); }
+    const names = Object.keys(z.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
+    let out = ''; for (let i = 0; i < names.length; i++) { const x = await z.file(names[i]).async('string'); out += `Slide ${i + 1}:\n` + unXml([...x.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(m => m[1]).join(' ')) + '\n\n'; }
+    return out;
+  }
+  if (n.endsWith('.pdf')) {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; let out = '';
+    for (let p = 1; p <= Math.min(pdf.numPages, 80); p++) { const pg = await pdf.getPage(p), tc = await pg.getTextContent(); out += tc.items.map(i => i.str).join(' ') + '\n\n'; }
+    return out;
+  }
+  throw new Error('Unsupported file type. Use PDF, PowerPoint (.pptx), Word (.docx) or text.');
+}
+async function addMaterialFiles(files) {
+  U.matErr = '';
+  for (const f of files) {
+    try {
+      U.matBusy = 'Reading ' + f.name + '…'; renderKeep();
+      let t = (await extractText(f)).replace(/\n{3,}/g, '\n\n').trim();
+      if (t.length < 40) throw new Error(`${f.name}: no readable text found. Scanned pages need to be pasted as text.`);
+      const trunc = t.length > 40000; if (trunc) t = t.slice(0, 40000);
+      if (S.materials.length >= 10) throw new Error('You can keep up to 10 files. Remove one first.');
+      S.materials.push({ id: 'm' + uid8(), name: f.name, subject: U.aiSub || '', text: t, chars: t.length, truncated: trunc, date: dKey(NOW) }); touch();
+    } catch (e) { U.matErr = e.message || String(e); }
+  }
+  U.matBusy = ''; render();
+}
+
+/* ---------- actions ---------- */
+const ACT = {
+  toggleTask(el) { const t = S.tasks.find(x => x.id === el.dataset.id); if (t) { t.done = !t.done; touch(); syncNotifs(false); render(); } },
+  delTask(el) { S.tasks = S.tasks.filter(x => x.id !== el.dataset.id); touch(); syncNotifs(false); render(); },
+  delEvent(el) { S.events = S.events.filter(x => x.id !== el.dataset.id); touch(); render(); },
+  taskTab(el) { U.taskTab = el.dataset.k; render(); }, taskGroup(el) { U.taskGroup = el.dataset.k; render(); },
+  wk(el) { const d = +el.dataset.d; U.week = d === 0 ? 0 : U.week + d; render(); },
+  toggleSession(el) { const id = el.dataset.id, p = buildPlan(S, NOW, 28).find(x => x.id === id); if (S.plan.done[id]) delete S.plan.done[id]; else if (p) S.plan.done[id] = { date: p.date, mins: p.mins }; touch(); render(); },
+  logMin(el) { const k = dKey(NOW); S.plan.logs[k] = (S.plan.logs[k] || 0) + (+el.dataset.m || 15); touch(); render(); toast('Logged ' + el.dataset.m + ' minutes'); },
+  readAll() { S.notifs.forEach(n => n.read = true); touch(); render(); }, readOne(el) { const n = S.notifs.find(x => x.id === el.dataset.id); if (n) n.read = true; touch(); render(); },
+  async enableNotifs() {
+    if (S.settings.browserNotifs) { S.settings.browserNotifs = false; touch(); return render(); }
+    try { const r = await Notification.requestPermission(); S.settings.browserNotifs = r === 'granted'; toast(r === 'granted' ? 'Browser alerts are on' : 'Your browser or this view blocked alerts'); } catch (e) { toast('Browser alerts are not available in this view'); }
+    touch(); render();
+  },
+  removeSample() { wipeSample(S); S.sampleActive = false; ensureGeneral(S); touch(); syncNotifs(false); render(); toast('Sample data removed'); },
+  askReset() { U.confirmReset = true; render(); }, cancelReset() { U.confirmReset = false; render(); },
+  resetAll() { const keep = { theme: S.settings.theme }; S = normalize({ v: 1, updatedAt: 0, sampleActive: false, subjects: [], events: [], tasks: [], grades: [], announcements: [], notifs: [], plan: { done: {}, logs: {} }, decks: [], materials: [], notes: [], settings: keep }); U.confirmReset = false; touch(); render(); toast('All data erased'); },
+  parsePaste() { startImport(U.pendingText, 'Pasted calendar'); },
+  cancelImport() { U.pending = null; render(); },
+  confirmImport() {
+    const p = U.pending; if (!p) return; const map = {};
+    document.querySelectorAll('#submap input[data-raw]').forEach(i => { map[i.dataset.raw] = i.value.trim(); });
+    const r = applyICSImport(S, p.analysis, map, new Date().toISOString()); U.pending = null; U.pendingText = ''; touch(); syncNotifs(true); render();
+    toast(`Synced: ${r.added} added, ${r.updated} updated, ${r.removed} removed`);
+  },
+  importGrades() {
+    try { const g = parseGrades(U.gradeText); if (!g.grades.length) throw new Error(g.errors[0] || 'No grades found.'); const r = applyGradeImport(S, g, new Date().toISOString()); U.grading = `ok:Imported ${r.added} new and ${r.updated} updated results.${g.errors.length ? ' Skipped ' + g.errors.length + ' rows: ' + g.errors[0] : ''}`; U.gradeText = ''; touch(); render(); }
+    catch (e) { U.grading = e.message; render(); }
+  },
+  studySubject(el) { U.aiSub = el.dataset.id; U.aiMats = null; location.hash = '#study'; },
+  aiTool(el) { U.aiTool = el.dataset.k; render(); }, aiRun() { runAI(); }, aiStop() { if (ctl) ctl.abort(); },
+  aiCopy() { const t = U.aiOut; const ok = () => toast('Copied'); try { navigator.clipboard.writeText(t).then(ok, () => toast('Select the text and copy it manually')); } catch (e) { toast('Select the text and copy it manually'); } },
+  aiSave() { const l = U.aiLast || {}; S.notes.unshift({ id: 'n' + uid8(), title: (AI_TOOLS[l.tool] || ['Note'])[0] + (l.topic ? ': ' + l.topic : ''), subject: l.sub || '', text: U.aiOut, date: dKey(NOW) }); touch(); render(); toast('Saved'); },
+  openNote(el) { const n = S.notes.find(x => x.id === el.dataset.id); if (n) { U.aiOut = n.text; U.aiLast = { tool: 'notes', topic: n.title, sub: n.subject }; U.aiErr = ''; render(); scrollTo({ top: 0, behavior: 'smooth' }); } },
+  delNote(el) { S.notes = S.notes.filter(x => x.id !== el.dataset.id); touch(); render(); },
+  openDeck(el) { const d = S.decks.find(x => x.id === el.dataset.id); if (d) { U.deckRun = { id: d.id, pos: 0, flip: false, queue: d.cards.map((_, i) => i) }; render(); } },
+  delDeck(el) { S.decks = S.decks.filter(x => x.id !== el.dataset.id); if (U.deckRun && U.deckRun.id === el.dataset.id) U.deckRun = null; touch(); render(); },
+  flip() { if (U.deckRun) { U.deckRun.flip = !U.deckRun.flip; render(); } },
+  cardAns(el) { const r = U.deckRun, d = S.decks.find(x => x.id === r.id), i = r.queue[r.pos]; d.cards[i].box = el.dataset.k === '1' ? Math.min(3, d.cards[i].box + 1) : 0; if (el.dataset.k !== '1') (r.missed = r.missed || []).push(i); r.pos++; r.flip = false; touch(); render(); },
+  deckAgain(el) { const r = U.deckRun; const q = (r.missed && r.missed.length ? r.missed : r.queue); U.deckRun = { id: r.id, pos: 0, flip: false, queue: [...new Set(q)] }; render(); },
+  deckClose() { U.deckRun = null; render(); },
+  delMat(el) { S.materials = S.materials.filter(x => x.id !== el.dataset.id); U.aiMats = null; touch(); render(); }
+};
+async function startImport(text, name) {
+  try {
+    U.pendingText = text; const opts = { allDayAs: 'task', tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Dubai' };
+    const analysis = analyseICS(text, opts); if (!analysis.items.length) throw new Error('No events were found in the next five months. Check that this is your ManageBac calendar and try again.');
+    U.pending = { analysis, name, opts, text }; U.importErr = ''; render(); setTimeout(() => { const e = document.querySelector('#submap'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50);
+  } catch (e) { U.pending = null; toast(e.message); U.importErr = e.message; render(); }
+}
+async function liveSync(silent) {
+  if (U.syncing) return; U.syncing = true; U.liveMsg = ''; if (!silent) render();
+  try {
+    const res = await fetch('/api/deadlines', { headers: { 'x-access-key': getKey() }, cache: 'no-store' });
+    let body = {}; try { body = await res.json(); } catch (e) { }
+    if (res.status === 401) throw new Error(getKey() ? 'That access key was not accepted.' : 'Enter your access key first.');
+    if (!res.ok) throw new Error(body.error || 'The server answered with HTTP ' + res.status + '.');
+    const r = applyDeadlines(S, body.deadlines || [], new Date().toISOString());
+    touch(); syncNotifs(true); U.liveMsg = `ok:Synced ${(body.deadlines || []).length} deadlines: ${r.added} new, ${r.updated} updated, ${r.removed} removed.`;
+    if (!silent) toast('Deadlines synced');
+  } catch (e) { U.liveMsg = e instanceof TypeError ? 'Could not reach the server.' : e.message; if (!silent) toast(U.liveMsg); }
+  U.syncing = false; render();
+}
+ACT.liveSync = () => liveSync(false);
+const FORMS = {
+  noop() { },
+  saveKey(fd) { try { localStorage.setItem(LS_AKEY, (fd.get('key') || '').trim()); } catch (e) { } toast('Key saved on this device'); render(); },
+  addAnn(fd) { S.announcements.unshift({ id: 'a' + uid8(), title: fd.get('title').trim(), body: 'Added by you', date: dKey(NOW), src: 'personal' }); touch(); render(); },
+  addEvent(fd) { const d = fd.get('date'), a = fd.get('start'), b = fd.get('end'); if (b <= a) return toast('End time must be after the start time.'); S.events.push({ id: 'p' + uid8(), title: fd.get('title').trim(), subject: '', type: 'personal', start: d + 'T' + a, end: d + 'T' + b, allDay: false, room: '', teacher: '', src: 'personal' }); touch(); render(); toast('Added to your timetable'); },
+  addTask(fd) { const time = fd.get('time'); S.tasks.push({ id: 't' + uid8(), title: fd.get('title').trim(), subject: fd.get('subject') || 'general', due: fd.get('due') + (time ? 'T' + time : ''), end: '', kind: fd.get('kind'), done: false, notes: '', src: 'personal' }); touch(); syncNotifs(false); render(); toast('Task added'); },
+  addSubject(fd) { const id = ensureSubject(S, fd.get('name'), { teacher: fd.get('teacher'), room: fd.get('room') }); const s = S.subjects.find(x => x.id === id); if (s) s.src = 'personal'; touch(); render(); },
+  setTarget(fd, f) { const s = S.subjects.find(x => x.id === f.dataset.id); if (s) { s.target = +fd.get('target') || 0; touch(); render(); } },
+  addGrade(fd) { const sc = parseFloat(fd.get('score')); if (isNaN(sc) || sc < 0 || sc > 8) return toast('Score must be between 0 and 8.'); const g = { id: 'g' + uid8(), subject: fd.get('subject'), title: fd.get('title').trim(), crit: fd.get('crit'), score: sc, max: 8, kind: 'criterion', date: fd.get('date') || dKey(NOW), src: 'personal' }; S.grades.push(g); touch(); render(); toast('Grade added'); },
+  plannerSettings(fd) { S.settings.goalMin = Math.max(15, +fd.get('goal') || 90); S.settings.sessionMin = Math.max(15, +fd.get('sess') || 40); touch(); render(); toast('Planner updated'); },
+  profile(fd) { S.settings.name = fd.get('name').trim(); S.settings.mypYear = +fd.get('year') || 4; S.settings.theme = fd.get('theme'); applyTheme(); touch(); render(); toast('Saved'); },
+  saveFeed(fd) { try { localStorage.setItem(LS_FEED, (fd.get('feed') || '').trim()); } catch (e) { } render(); toast('Link saved on this device'); },
+  addPasted(fd) { const t = fd.get('text').trim(); S.materials.push({ id: 'm' + uid8(), name: fd.get('name').trim(), subject: U.aiSub || '', text: t.slice(0, 40000), chars: Math.min(t.length, 40000), truncated: t.length > 40000, date: dKey(NOW) }); touch(); render(); }
+};
+const CHG = {
+  target(el) { FORMS.setTarget(new FormData(el.form), el.form); },
+  gradeSub(el) { U.gradeSub = el.value; render(); },
+  aiSub(el) { U.aiSub = el.value; U.aiMats = null; render(); },
+  mat(el) { const ids = new Set(selectedMats().map(m => m.id)); el.checked ? ids.add(el.value) : ids.delete(el.value); U.aiMats = [...ids]; },
+  allday(el) { if (U.pending) { U.pending.opts.allDayAs = el.value; try { U.pending.analysis = analyseICS(U.pending.text, U.pending.opts); } catch (e) { } render(); } }
+};
+
+/* ---------- render / events ---------- */
+function route() { return (location.hash || '#home').slice(1) || 'home'; }
+function shell(r, inner) {
+  const nav = NAV.map(([k, l, i]) => `<a href="#${k}" class="${r === k || (k === 'subjects' && r.startsWith('subject-')) ? 'on' : ''}">${icon(i)}${l}${k === 'alerts' && unread() ? `<span class="badge">${unread()}</span>` : ''}</a>`).join('');
+  const quick = [['home', 'Home', 'home'], ['timetable', 'Timetable', 'calendar'], ['tasks', 'Tasks', 'tasks'], ['study', 'Study', 'spark']];
+  const more = NAV.filter(n => !quick.some(q => q[0] === n[0]));
+  return `<div class="mtop"><div class="brand"><i>H</i>Homeroom</div><span style="flex:1"></span><span class="chip" id="savechip2"></span></div>
+  <div class="app"><aside class="side"><div class="brand"><i>H</i>Homeroom</div><nav class="nav" aria-label="Main">${nav}</nav><div class="foot"><span class="chip" id="savechip">${saveChip()}</span><span>Homeroom is not affiliated with ManageBac.</span></div></aside><main class="main" id="main">${inner}</main></div>
+  <div class="sheet ${U.more ? 'open' : ''}">${more.map(([k, l, i]) => `<a href="#${k}">${icon(i)}${l}</a>`).join('')}</div>
+  <nav class="mbar" aria-label="Main">${quick.map(([k, l, i]) => `<a href="#${k}" class="${r === k ? 'on' : ''}">${icon(i)}${l}</a>`).join('')}<button data-act="toggleMore" class="${U.more || more.some(m => m[0] === r) ? 'on' : ''}">${icon('more')}More${unread() ? `<span class="badge">${unread()}</span>` : ''}</button></nav>`;
+}
+ACT.toggleMore = () => { U.more = !U.more; render(); };
+function render() {
+  if (!S) return; const r = route(); let inner;
+  try {
+    inner = r === 'timetable' ? pageTimetable() : r === 'tasks' ? pageTasks() : r === 'subjects' ? pageSubjects() : r.startsWith('subject-') ? pageSubject(r.slice(8)) : r === 'grades' ? pageGrades() : r === 'planner' ? pagePlanner() : r === 'study' ? pageStudy() : r === 'alerts' ? pageAlerts() : r === 'connect' ? pageConnect() : r === 'profile' ? pageProfile() : pageHome();
+  } catch (e) { console.error(e); inner = `<div class="page"><div class="card"><h2>Something went wrong showing this page</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#home">Go home</a></div></div>`; }
+  const root = $('#root'), sc = scrollY, f = document.activeElement && document.activeElement.id;
+  root.innerHTML = shell(r, inner);
+  const c2 = $('#savechip2'); if (c2) c2.innerHTML = saveChip();
+  if (f) { const e = document.getElementById(f); if (e && e.focus) try { e.focus(); } catch (x) { } }
+  scrollTo(0, sc); wireDrop();
+}
+function renderKeep() { const el = $('#main'); if (!el) return; U.matBusy && render(); }
+function wireDrop() {
+  const hook = (zone, input, cb) => { const z = $(zone), i = $(input); if (!z || !i) return; i.onchange = () => { cb([...i.files]); i.value = ''; }; ['dragenter', 'dragover'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add('over'); })); ['dragleave', 'drop'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove('over'); })); z.addEventListener('drop', e => cb([...e.dataTransfer.files])); };
+  hook('#drop', '#icsfile', async fs => { const f = fs[0]; if (!f) return; try { startImport(await f.text(), f.name); } catch (e) { toast('Could not read that file'); } });
+  hook('#matdrop', '#matfile', fs => addMaterialFiles(fs));
+}
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) { if (U.more && !e.target.closest('.sheet')) { U.more = false; render(); } return; } const f = ACT[el.dataset.act]; if (f) { if (el.dataset.act !== 'toggleMore' && U.more) U.more = false; f(el, e); } });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.fc')) { e.preventDefault(); ACT.flip(); } });
+document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); const h = FORMS[f.dataset.form]; if (h) h(new FormData(f), f); });
+document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el && CHG[el.dataset.change]) CHG[el.dataset.change](el); });
+document.addEventListener('input', e => { const el = e.target.closest('[data-bind]'); if (el) U[el.dataset.bind] = el.value; });
+window.addEventListener('hashchange', () => { U.more = false; U.week = U.week; render(); scrollTo(0, 0); });
+function tick() { NOW = new Date(); syncNotifs(true); const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; if (U.aiBusy) return; render(); }
+function boot() {
+  const local = loadLocal(); S = local && local.v === 1 ? normalize(local) : normalize(freshState(NOW));
+  U.live = !window.claude && /^https?:$/.test(location.protocol);
+  applyTheme(); syncNotifs(false); render(); initDb(); setInterval(tick, 60000);
+  if (U.live && getKey()) { liveSync(true); setInterval(() => liveSync(true), 15 * 60000); }
+}
+boot();
+
+</script>
+</body>
+</html>
