@@ -216,6 +216,7 @@ input[type=range]{width:100%}
 .mbar .on{box-shadow:inset 0 2px 0 var(--butter)}
 .tab.on{box-shadow:0 2px 0 var(--butter)}
 .card.live{border-color:var(--butter)}
+.chipd{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;background:var(--surface2);font-size:12px;font-weight:500}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 </style>
@@ -414,6 +415,7 @@ function applyICSImport(state, analysis, subjectMap, nowIso) {
   const seen = new Set();
   const before = state.subjects.length;
   for (const it of analysis.items) {
+    if (it.type === 'lesson' && state.rotation && state.rotation.enabled) continue;
     const finalName = it.subjectRaw ? (subjectMap && subjectMap[it.subjectRaw] !== undefined ? subjectMap[it.subjectRaw] : it.subjectRaw) : '';
     let sid = finalName ? ensureSubject(state, finalName, { teacher: it.teacher, room: it.room }) : '';
     if (!sid) { const guess = state.subjects.find(s => s.id !== 'general' && normName(s.name).length >= 4 && normName(it.title).includes(normName(s.name))); sid = guess ? guess.id : 'general'; }
@@ -711,7 +713,7 @@ const ICONS = {
   more: 'M5 12h.01M12 12h.01M19 12h.01', copy: 'M8 8h12v12H8zM4 16V4h12'
 };
 const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ''}"/></svg>`;
-const NAV = [['home', 'Home', 'home'], ['timetable', 'Timetable', 'calendar'], ['tasks', 'Tasks', 'tasks'], ['subjects', 'Subjects', 'layers'], ['grades', 'Grades', 'chart'], ['planner', 'Planner', 'target'], ['study', 'Study assistant', 'spark'], ['alerts', 'Notifications', 'bell'], ['connect', 'ManageBac', 'link'], ['profile', 'Settings', 'user']];
+const NAV = [['home', 'Home', 'home'], ['timetable', 'Timetable', 'calendar'], ['schedule', 'My schedule', 'layers'], ['tasks', 'Tasks', 'tasks'], ['subjects', 'Subjects', 'layers'], ['grades', 'Grades', 'chart'], ['planner', 'Planner', 'target'], ['study', 'Study assistant', 'spark'], ['alerts', 'Notifications', 'bell'], ['connect', 'ManageBac', 'link'], ['profile', 'Settings', 'user']];
 
 /* ---------- formatting ---------- */
 const fmtDay = d => `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
@@ -742,6 +744,7 @@ function critName(sname, c) { const m = MYP_CRIT.find(x => x[0].test(sname || ''
 function normalize(s) {
   s.settings = Object.assign({ name: '', goalMin: 90, sessionMin: 40, mypYear: 4, theme: 'system', lastSync: null, syncLog: [], tz: 'Asia/Dubai', browserNotifs: false }, s.settings || {});
   ['subjects', 'events', 'tasks', 'grades', 'announcements', 'notifs', 'decks', 'materials', 'notes'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  s.rotation = Object.assign(defaultRotation(), s.rotation || {});
   s.plan = s.plan || { done: {} }; s.plan.done = s.plan.done || {}; s.plan.logs = s.plan.logs || {};
   ensureGeneral(s); return s;
 }
@@ -870,7 +873,7 @@ function pageHome() {
     return `<div class="li ${cur ? 'now' : ''}"><span class="time" style="width:46px">${fmtT(s)}<br>${fmtT(en)}</span><span class="bar" style="background:${sb.color}"></span><div class="grow"><div class="t">${esc(sb.name)}</div><div class="m">${esc([e.room, e.teacher].filter(Boolean).join(' · ') || 'No room or teacher listed')}</div></div>${cur ? '<span class="tag acc">Now</span>' : i === nextIdx ? '<span class="tag">Next</span>' : ''}${smpTag(e)}</div>`;
   }).join('')}</div>` : empty('No lessons today', S.events.some(e => e.type === 'lesson') ? 'Enjoy the free day, or use it to revise.' : 'Import your ManageBac calendar to see your timetable.');
   const progress = S.subjects.filter(s => s.id !== 'general').map(s => { const st = subjectStats(S, s.id); return `<a href="#subject-${esc(s.id)}" style="text-decoration:none;color:inherit"><div class="row" style="justify-content:space-between;margin-top:10px"><span class="small"><span class="sdot" style="background:${s.color}"></span> ${esc(s.name)}</span><span class="small" style="font-family:var(--f-mono)">${st.level ? 'L' + st.level : '–'}${s.target ? ' / target ' + s.target : ''}</span></div><div class="meter"><i style="width:${(st.level || 0) / 7 * 100}%;background:${s.color}"></i>${s.target ? `<u style="left:${s.target / 7 * 100}%"></u>` : ''}</div></a>`; }).join('') || empty('No subjects yet', 'Subjects appear after you import your calendar.');
-  return `<div class="page">${head(`${greet}${S.settings.name ? ', ' + S.settings.name : ''}`, fmtDay(NOW) + ' · ' + fmtT(NOW))}${sampleBanner()}
+  return `<div class="page">${head(`${greet}${S.settings.name ? ', ' + S.settings.name : ''}`, fmtDay(NOW) + ' · ' + fmtT(NOW) + weekLabel(NOW))}${sampleBanner()}
   <div class="grid">
    <div class="card c7"><div class="hd"><h2>Today's timetable</h2><a class="btn sm ghost" href="#timetable">Week view</a></div>${lessonsHtml}</div>
    <div class="card c5"><div class="hd"><h2>Study goal today</h2><a class="btn sm ghost" href="#planner">Planner</a></div>
@@ -920,7 +923,7 @@ function pageTimetable() {
   const heads = days.map(d => `<div class="dh ${d.k === today ? 'today' : ''}">${DOW[d.d.getDay()]}<small>${d.d.getDate()} ${MON[d.d.getMonth()]}</small></div>`).join('');
   const ads = days.map(d => `<div class="ad">${d.allday.map(a => `<div class="apill" style="--c:${a.color}" title="${esc(a.title)}">${esc(a.title)}${a.personal ? `<button class="x" style="border:0;background:none;cursor:pointer;color:var(--muted)" data-act="delEvent" data-id="${esc(a.id)}" aria-label="Delete">×</button>` : ''}</div>`).join('')}</div>`).join('');
   const hasAny = S.events.some(e => e.type === 'lesson');
-  return `<div class="page">${head('Timetable', `${fmtDay(mon)} – ${fmtDay(addDays(mon, nd - 1))}`, `<div class="row"><button class="btn sm iconbtn" data-act="wk" data-d="-1" aria-label="Previous week">‹</button><button class="btn sm" data-act="wk" data-d="0">This week</button><button class="btn sm iconbtn" data-act="wk" data-d="1" aria-label="Next week">›</button></div>`)}${sampleBanner()}
+  return `<div class="page">${head('Timetable', `${fmtDay(mon)} – ${fmtDay(addDays(mon, nd - 1))}${weekLabel(mon)}`, `<div class="row"><button class="btn sm iconbtn" data-act="wk" data-d="-1" aria-label="Previous week">‹</button><button class="btn sm" data-act="wk" data-d="0">This week</button><button class="btn sm iconbtn" data-act="wk" data-d="1" aria-label="Next week">›</button></div>`)}${sampleBanner()}
   ${hasAny ? '' : `<div class="banner smp"><div class="grow">No lessons imported yet. Your ManageBac calendar feed fills this in automatically.</div><a class="btn sm pri" href="#connect">Import calendar</a></div>`}
   <div class="card" style="padding:0"><div class="scroll"><div class="tt" style="grid-template-columns:46px repeat(${nd},minmax(0,1fr))"><div class="dh"></div>${heads}<div class="ad" style="border-left:0"></div>${ads}<div class="hrs" style="height:${total}px">${hrs}</div>${cols}</div></div></div>
   <div class="row small muted" style="margin:10px 2px;gap:14px"><span>Solid blocks: lessons and events from ManageBac</span><span>Dashed: planned study sessions</span><span>Red: assessments and exams</span></div>
@@ -1019,7 +1022,7 @@ function pageConnect() {
     <div class="row" style="gap:18px;margin-bottom:12px"><span><b>${a.counts.lesson}</b> lessons</span><span><b>${a.counts.task}</b> deadlines and assessments</span><span><b>${a.counts.event}</b> events</span><span class="muted small">${a.range ? esc(a.range[0] + ' to ' + a.range[1]) : ''}</span></div>
     ${Object.keys(a.subjects).length ? `<div class="lbl" style="margin-bottom:6px">Subjects found (rename to merge)</div><form id="submap" class="f" data-form="noop">${Object.keys(a.subjects).map((k, i) => `<div class="fld"><label for="sm${i}">${esc(a.subjects[k])} items</label><input id="sm${i}" type="text" data-raw="${esc(k)}" value="${esc(k)}"></div>`).join('')}</form>` : '<p class="muted small">No subject names were detected in the event titles. Items go under General unless a title mentions a subject you already have.</p>'}
     <div class="row" style="margin-top:12px"><span class="small">Items without times in the feed count as</span><select id="allday" data-change="allday" style="width:auto"><option value="task" ${p.opts.allDayAs === 'task' ? 'selected' : ''}>deadlines</option><option value="event" ${p.opts.allDayAs === 'event' ? 'selected' : ''}>school events</option></select></div>
-    ${a.skipped ? `<p class="small muted">${a.skipped} entries had no usable date and were skipped.</p>` : ''}
+    ${S.rotation.enabled && a.counts.lesson ? '<p class="small muted">Lessons in this calendar are skipped because your rotating Week 1 / Week 2 schedule is on.</p>' : ''}${a.skipped ? `<p class="small muted">${a.skipped} entries had no usable date and were skipped.</p>` : ''}
     ${S.sampleActive ? '<p class="small" style="color:var(--warn)">Importing replaces the sample data.</p>' : ''}
     <button class="btn pri" data-act="confirmImport" style="margin-top:8px">${icon('check')}Import into Homeroom</button></div>`;
   }
@@ -1287,6 +1290,87 @@ const CHG = {
   allday(el) { if (U.pending) { U.pending.opts.allDayAs = el.value; try { U.pending.analysis = analyseICS(U.pending.text, U.pending.opts); } catch (e) { } render(); } }
 };
 
+
+/* ===== ROTATING TWO-WEEK SCHEDULE ===== */
+function defaultRotation() { return { enabled: false, anchor: '', periods: [['08:00', '08:50'], ['08:55', '09:45'], ['10:05', '10:55'], ['11:00', '11:50'], ['12:30', '13:20'], ['13:25', '14:15']].map(x => ({ s: x[0], e: x[1] })), slots: {} }; }
+function rotWeek(date) { const r = S.rotation; if (!r || !r.anchor) return 1; const n = Math.round((startOfWeek(date) - parseL(r.anchor)) / (7 * 864e5)); return ((n % 2) + 2) % 2 === 0 ? 1 : 2; }
+function weekLabel(d) { return S.rotation && S.rotation.enabled && S.rotation.anchor ? ' · Week ' + rotWeek(d) : ''; }
+const RE_OFF = /holiday|no school|break|closed|inset|day off|eid|national day|term (starts|ends)|half.?term/i;
+function offDays() {
+  const set = new Set();
+  S.events.forEach(e => { if (e.src === 'rotation' || !e.allDay || !RE_OFF.test(e.title || '')) return; const a = parseL(e.start); if (!a) return; let b = e.end ? parseL(e.end) : null; if (!b || b <= a) b = addDays(a, 1); for (let d = sod(a); d < b; d = addDays(d, 1)) set.add(dKey(d)); });
+  return set;
+}
+function regenRotation() {
+  S.events = S.events.filter(e => e.src !== 'rotation');
+  const r = S.rotation; if (!r || !r.enabled || !r.anchor) return;
+  const off = offDays(), from = addDays(sod(NOW), -14), to = addDays(sod(NOW), 120);
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const dow = (d.getDay() + 6) % 7; if (dow > 4 || off.has(dKey(d))) continue;
+    const w = rotWeek(d);
+    r.periods.forEach((p, i) => {
+      const sl = r.slots[`${w}-${dow}-${i}`]; if (!sl || !sl.subject) return;
+      const sb = subj(sl.subject);
+      S.events.push({ id: `rot-${dKey(d)}-${i}`, title: sb.name, subject: sl.subject, type: 'lesson', start: dKey(d) + 'T' + p.s, end: dKey(d) + 'T' + p.e, allDay: false, room: sl.room || sb.room || '', teacher: sb.teacher || '', src: 'rotation' });
+    });
+  }
+}
+const addMin = (t, m) => { const [h, mi] = t.split(':').map(Number), x = h * 60 + mi + m; return pad(Math.floor(x / 60) % 24) + ':' + pad(x % 60); };
+function weekSummary(monday) {
+  const r = S.rotation, w = rotWeek(monday), off = offDays();
+  return [0, 1, 2, 3, 4].map(d => {
+    const day = addDays(monday, d), isOff = off.has(dKey(day));
+    const items = isOff ? [] : r.periods.map((p, i) => ({ p, s: r.slots[`${w}-${d}-${i}`] })).filter(x => x.s && x.s.subject);
+    const chips = isOff ? '<span class="tag">No school</span>' : items.length ? items.map(x => { const sb = subj(x.s.subject); return `<span class="chipd" title="${esc(x.p.s + '–' + x.p.e + (x.s.room ? ' · ' + x.s.room : ''))}"><span class="sdot" style="background:${sb.color}"></span>${esc(sb.name)}</span>`; }).join('') : '<span class="muted small">Nothing scheduled</span>';
+    return `<div class="li"><div class="time" style="width:64px;font-weight:600;color:var(--ink)">${DOW[day.getDay()]} ${day.getDate()}</div><div class="grow row" style="gap:6px">${chips}</div></div>`;
+  }).join('');
+}
+function pageSchedule() {
+  const r = S.rotation, tab = U.rotTab || 1, subs = S.subjects.filter(s => s.id !== 'general'), DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const monNow = startOfWeek(NOW), monNext = addDays(monNow, 7);
+  const top = !r.enabled
+    ? `<div class="card c12" style="border-color:var(--butter)"><div class="hd"><h2>Two rotating timetables, handled for you</h2></div><p class="muted" style="margin-top:0">Enter your Week 1 and Week 2 timetables once below. Then tell me which week this is, and I switch between them every week automatically, so every page shows the right subjects for each day.</p><div class="row"><span>This week is</span><button class="btn pri" data-act="setWeek" data-k="1">Week 1</button><button class="btn pri" data-act="setWeek" data-k="2">Week 2</button></div></div>`
+    : `<div class="card c12"><div class="row" style="justify-content:space-between"><div><div class="lbl">Right now</div><h2 style="font-size:24px;margin-top:4px">This week is Week ${rotWeek(NOW)} <span class="tag acc">Next week: Week ${rotWeek(monNext)}</span></h2></div><div class="row"><button class="btn sm" data-act="swapWeek">Wrong week? Swap</button><button class="btn sm ghost" data-act="rotOff">Turn off</button></div></div><p class="small muted" style="margin-bottom:0">It flips every Monday on its own. Weeks with a holiday still count, so if your school pauses the rotation, press Swap once.</p></div>
+      <div class="card c6"><div class="hd"><h2>This week</h2><span class="tag">Week ${rotWeek(monNow)}</span></div><div class="list">${weekSummary(monNow)}</div></div>
+      <div class="card c6"><div class="hd"><h2>Next week</h2><span class="tag">Week ${rotWeek(monNext)}</span></div><div class="list">${weekSummary(monNext)}</div></div>`;
+  const rows = r.periods.map((p, i) => `<tr><td style="white-space:nowrap"><input type="time" value="${p.s}" data-change="period" data-i="${i}" data-k="s" style="width:96px" aria-label="Period ${i + 1} start"> <input type="time" value="${p.e}" data-change="period" data-i="${i}" data-k="e" style="width:96px" aria-label="Period ${i + 1} end"> <button class="btn ghost iconbtn" data-act="delPeriod" data-i="${i}" aria-label="Remove period ${i + 1}">${icon('x')}</button></td>${[0, 1, 2, 3, 4].map(d => { const sl = r.slots[`${tab}-${d}-${i}`] || {}; return `<td><select data-change="cell" data-w="${tab}" data-d="${d}" data-p="${i}" aria-label="Week ${tab} ${DAYS[d]} period ${i + 1}"><option value="">Free</option>${subs.map(x => `<option value="${esc(x.id)}" ${sl.subject === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select><input type="text" placeholder="Room" value="${esc(sl.room || '')}" data-change="cellRoom" data-w="${tab}" data-d="${d}" data-p="${i}" aria-label="Room" style="margin-top:4px;font-size:12px;padding:4px 8px"></td>`; }).join('')}</tr>`).join('');
+  return `<div class="page">${head('My schedule', 'Week 1 and Week 2, rotating automatically')}${sampleBanner()}
+  <div class="grid">${top}
+  <div class="card c12"><div class="hd"><h2>Quick fill</h2><span class="lbl">Type once, fills everything</span></div>
+   <p class="small muted" style="margin-top:0">One line per day, subjects in period order, a room in brackets if you like. Use a dash for a free period. Subjects you have not added yet are created for you.</p>
+   <form class="f" data-form="quickFill"><div class="fld wide"><label for="qf">Your timetable</label><textarea id="qf" name="text" placeholder="Week 1 Mon: Maths (C110), English, Sciences, Design, -, Arts&#10;Week 1 Tue: Sciences, Maths, PE, French, English, Humanities&#10;Week 2 Mon: English, Arts, Maths, Sciences, French, Design" style="min-height:130px"></textarea></div><button class="btn pri">Fill my timetables</button></form></div>
+  <div class="card c12"><div class="hd"><h2>Edit by hand</h2><div class="tabs" style="margin:0"><button class="tab ${tab === 1 ? 'on' : ''}" data-act="rotTab" data-k="1">Week 1</button><button class="tab ${tab === 2 ? 'on' : ''}" data-act="rotTab" data-k="2">Week 2</button></div></div>
+   ${subs.length ? '' : '<div class="banner smp">Add your subjects first (form below), or use Quick fill above, which creates them for you.</div>'}
+   <div class="scroll"><table class="tbl" style="min-width:820px"><thead><tr><th>Period</th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="row" style="margin-top:12px"><button class="btn sm" data-act="addPeriod">${icon('plus')}Add period</button><button class="btn sm" data-act="copyWeek">Copy Week ${tab} to Week ${3 - tab}</button></div></div>
+  <div class="card c12"><div class="hd"><h2>Add a subject</h2></div><form class="f" data-form="addSubject"><div class="fld"><label for="rs1">Name</label><input id="rs1" name="name" type="text" required placeholder="Mathematics"></div><div class="fld"><label for="rs2">Teacher</label><input id="rs2" name="teacher" type="text"></div><div class="fld"><label for="rs3">Room</label><input id="rs3" name="room" type="text"></div><button class="btn pri">${icon('plus')}Add</button></form></div></div></div>`;
+}
+ACT.setWeek = el => { const k = +el.dataset.k, mon = startOfWeek(NOW); S.rotation.anchor = dKey(k === 1 ? mon : addDays(mon, -7)); S.rotation.enabled = true; S.events = S.events.filter(e => !(e.src === 'sample' && e.type === 'lesson')); touch(); render(); toast(`This week is Week ${k}. It will rotate on its own.`); };
+ACT.swapWeek = () => { S.rotation.anchor = dKey(addDays(parseL(S.rotation.anchor), 7)); touch(); render(); toast('Swapped. This week is now Week ' + rotWeek(NOW)); };
+ACT.rotOff = () => { S.rotation.enabled = false; touch(); render(); };
+ACT.rotTab = el => { U.rotTab = +el.dataset.k; render(); };
+ACT.addPeriod = () => { const ps = S.rotation.periods, last = ps[ps.length - 1], s = last ? addMin(last.e, 5) : '08:00'; ps.push({ s, e: addMin(s, 50) }); touch(); render(); };
+ACT.delPeriod = el => { const i = +el.dataset.i, r = S.rotation, ns = {}; r.periods.splice(i, 1); Object.entries(r.slots).forEach(([k, v]) => { const [w, d, p] = k.split('-').map(Number); if (p < i) ns[k] = v; else if (p > i) ns[`${w}-${d}-${p - 1}`] = v; }); r.slots = ns; touch(); render(); };
+ACT.copyWeek = () => { const r = S.rotation, f = U.rotTab || 1, t = 3 - f; Object.keys(r.slots).forEach(k => { if (k.startsWith(t + '-')) delete r.slots[k]; }); Object.entries(r.slots).forEach(([k, v]) => { if (k.startsWith(f + '-')) r.slots[t + k.slice(1)] = { ...v }; }); touch(); render(); toast(`Copied Week ${f} to Week ${t}`); };
+FORMS.quickFill = fd => {
+  const DM = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4 }, r = S.rotation, slots = { ...r.slots }; let n = 0, maxP = 0;
+  for (const line of (fd.get('text') || '').split('\n')) {
+    const m = /^\s*(?:week|wk|w)?\s*([12])\s*[-:,.\s]\s*(mon|tue|wed|thu|fri)[a-z]*\s*[-:]?\s*(.+)$/i.exec(line); if (!m) continue;
+    const w = +m[1], d = DM[m[2].toLowerCase()];
+    m[3].split(/[,;|]/).forEach((raw, i) => {
+      raw = raw.trim(); const rm = /\(([^)]*)\)\s*$/.exec(raw), room = rm ? rm[1].trim() : '', name = (rm ? raw.slice(0, rm.index) : raw).trim(); maxP = Math.max(maxP, i + 1);
+      if (!name || /^[-–—]+$|^(free|lunch|break|none)$/i.test(name)) { delete slots[`${w}-${d}-${i}`]; return; }
+      slots[`${w}-${d}-${i}`] = { subject: ensureSubject(S, name), room }; n++;
+    });
+  }
+  if (!n) return toast('I could not read that. Use: Week 1 Mon: Maths, English, Sciences');
+  while (r.periods.length < maxP) { const last = r.periods[r.periods.length - 1], s = last ? addMin(last.e, 5) : '08:00'; r.periods.push({ s, e: addMin(s, 50) }); }
+  r.slots = slots; touch(); render(); toast(r.enabled ? `Filled ${n} lessons` : `Filled ${n} lessons. Now tell me which week this is.`);
+};
+CHG.cell = el => { const k = `${el.dataset.w}-${el.dataset.d}-${el.dataset.p}`, r = S.rotation; if (!el.value) delete r.slots[k]; else r.slots[k] = { subject: el.value, room: (r.slots[k] || {}).room || '' }; touch(); render(); };
+CHG.cellRoom = el => { const k = `${el.dataset.w}-${el.dataset.d}-${el.dataset.p}`, sl = S.rotation.slots[k]; if (!sl) { toast('Pick a subject for that period first.'); return render(); } sl.room = el.value.trim(); touch(); render(); };
+CHG.period = el => { const p = S.rotation.periods[+el.dataset.i]; if (p && el.value) { p[el.dataset.k] = el.value; touch(); render(); } };
+
 /* ---------- render / events ---------- */
 function route() { return (location.hash || '#home').slice(1) || 'home'; }
 function shell(r, inner) {
@@ -1300,9 +1384,9 @@ function shell(r, inner) {
 }
 ACT.toggleMore = () => { U.more = !U.more; render(); };
 function render() {
-  if (!S) return; const r = route(); let inner;
+  if (!S) return; regenRotation(); const r = route(); let inner;
   try {
-    inner = r === 'timetable' ? pageTimetable() : r === 'tasks' ? pageTasks() : r === 'subjects' ? pageSubjects() : r.startsWith('subject-') ? pageSubject(r.slice(8)) : r === 'grades' ? pageGrades() : r === 'planner' ? pagePlanner() : r === 'study' ? pageStudy() : r === 'alerts' ? pageAlerts() : r === 'connect' ? pageConnect() : r === 'profile' ? pageProfile() : pageHome();
+    inner = r === 'timetable' ? pageTimetable() : r === 'schedule' ? pageSchedule() : r === 'tasks' ? pageTasks() : r === 'subjects' ? pageSubjects() : r.startsWith('subject-') ? pageSubject(r.slice(8)) : r === 'grades' ? pageGrades() : r === 'planner' ? pagePlanner() : r === 'study' ? pageStudy() : r === 'alerts' ? pageAlerts() : r === 'connect' ? pageConnect() : r === 'profile' ? pageProfile() : pageHome();
   } catch (e) { console.error(e); inner = `<div class="page"><div class="card"><h2>Something went wrong showing this page</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#home">Go home</a></div></div>`; }
   const root = $('#root'), sc = scrollY, f = document.activeElement && document.activeElement.id;
   root.innerHTML = shell(r, inner);
